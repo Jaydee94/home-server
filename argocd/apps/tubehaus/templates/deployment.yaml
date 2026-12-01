@@ -30,8 +30,9 @@ spec:
           imagePullPolicy: {{ .Values.image.pullPolicy }}
           securityContext:
             {{- toYaml .Values.securityContext | nindent 12 }}
-          # No containerPort: the server listens on localhost only (HT_BIND), so
-          # only the web container (Caddy, with its auth check) can reach it.
+          # The server listens on 127.0.0.1 only (HT_BIND in values.yaml), so just
+          # the web container (Caddy, with its auth check) can reach it. That bind,
+          # not a missing containerPort (which is only metadata), keeps the pod IP closed.
           env:
             {{- range $key, $val := .Values.env }}
             - name: {{ $key }}
