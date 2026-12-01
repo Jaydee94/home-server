@@ -1,0 +1,5 @@
+---
+# Namespace isolation: ingress only from pods in this namespace and from
+# Traefik (kube-system). Egress stays unrestricted (YouTube).
+# See docs/23-network-policies.md.
+{{ include "common.networkpolicy.isolation" (dict "root" $ "name" "tubehaus") }}
