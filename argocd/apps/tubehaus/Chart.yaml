@@ -1,0 +1,21 @@
+---
+apiVersion: v2
+name: tubehaus
+description: TubeHaus, a self-hosted YouTube client (server plus web front end in one pod).
+type: application
+version: 0.1.0
+appVersion: "2.2.0"
+keywords:
+  - tubehaus
+  - youtube
+home: https://github.com/biolend83/tubehaus
+sources:
+  - https://github.com/biolend83/tubehaus
+maintainers:
+  - name: home-server-admin
+dependencies:
+  # Shared templates (names/labels, Service, Ingress, ServiceAccount, PVC,
+  # NetworkPolicy). See argocd/lib/common/README.md.
+  - name: common
+    version: 0.1.0
+    repository: file://../../lib/common

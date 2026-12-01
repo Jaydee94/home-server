@@ -36,7 +36,7 @@ Die Policies regeln nur `Ingress`. Ausgehender Traffic (DNS, Internet, Init-Cont
 
 | Namespace | Zusätzlich erlaubt | Grund |
 |---|---|---|
-| `gameserver-ui`, `headlamp`, `homepage`, `kubeseal-webgui`, `paperless-ai`, `semaphore`, `webtrees` | keine | nur Traefik |
+| `gameserver-ui`, `headlamp`, `homepage`, `kubeseal-webgui`, `paperless-ai`, `semaphore`, `tubehaus`, `webtrees` | keine | nur Traefik |
 | `gotify` | `monitoring` | im Repo gibt es keinen aktuellen Aufrufer aus `monitoring` |
 | `media` | `monitoring`, `homepage` | vmagent scrapt `media-api-exporter`; Homepage-Widgets rufen Seerr, Sonarr, Radarr, Prowlarr und SABnzbd per ClusterIP-DNS auf |
 | `monitoring` | `homepage`, `gameserver-ui`, `remedy` | Homepage-Widget für Grafana; gameserver-ui und Remedy lesen vmsingle (`:8428`), Remedy zusätzlich den Alertmanager (`:9093`) |

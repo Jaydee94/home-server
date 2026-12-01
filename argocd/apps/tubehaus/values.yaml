@@ -1,0 +1,81 @@
+---
+# Two images of the same project, both pinned to the release in Chart.yaml (appVersion):
+#   server: the TubeHaus server (API, YouTube engine, library, streams), port 3010
+#   web:    the web app plus a Caddy front door, port 8080; asks the server who may come in
+# They run as two containers of one pod, so Caddy reaches the server on 127.0.0.1.
+image:
+  server:
+    repository: ghcr.io/biolend83/tubehaus
+    tag: ""            # empty: Chart.yaml appVersion
+  web:
+    repository: ghcr.io/biolend83/tubehaus-web
+    tag: ""
+  pullPolicy: IfNotPresent
+
+nameOverride: ""
+fullnameOverride: ""
+
+serviceAccount:
+  create: true
+  annotations: {}
+  name: ""
+
+# Both containers run as root inside the container (Debian and Caddy images),
+# without any capability and without privilege escalation. WARP is off, so
+# NET_ADMIN is not needed (HT_WARP=0).
+securityContext:
+  allowPrivilegeEscalation: false
+  capabilities:
+    drop:
+      - ALL
+
+service:
+  type: ClusterIP
+  port: 8080
+
+ingress:
+  enabled: true
+  className: traefik
+  annotations: {}
+  hosts:
+    - host: tubehaus.homeserver
+      paths:
+        - path: /
+          pathType: Prefix
+  tls: []
+
+# /data: library, settings (config.json), subtitle cache, offline saves (/data/dl).
+persistence:
+  enabled: true
+  storageClassName: local-path
+  size: 10Gi
+  accessMode: ReadWriteOnce
+  mountPath: /data
+
+# Non-secret settings of the server, see .env.example of the TubeHaus repository.
+# Everything else (accounts, guests, limits, name) is on Settings -> Server
+# settings in the app; a value set here wins over that page.
+env:
+  # No Cloudflare WARP: on a home connection YouTube needs no detour. If it ever
+  # does, set HT_PROXY to host:port of a proxy of your own.
+  HT_WARP: "0"
+  HT_PUBLIC_URL: "http://tubehaus.homeserver"
+  # auto: the server's settings page decides who may come in.
+  TUBEHAUS_AUTH: "auto"
+
+resources:
+  server:
+    requests:
+      cpu: 100m
+      memory: 256Mi
+    limits:
+      cpu: "2"
+      # ffmpeg / yt-dlp children and the image cache share this limit.
+      memory: 2Gi
+  web:
+    requests:
+      cpu: 10m
+      memory: 32Mi
+    limits:
+      cpu: 500m
+      memory: 128Mi

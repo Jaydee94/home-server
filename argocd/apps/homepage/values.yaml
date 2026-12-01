@@ -227,5 +227,9 @@ homepage:
               href: http://webtrees.homeserver
               description: Stammbaum und Ahnenforschung
               icon: mdi-family-tree
+          - TubeHaus:
+              href: http://tubehaus.homeserver
+              description: YouTube ohne Google-Konto
+              icon: mdi-youtube
 
     bookmarks: []
