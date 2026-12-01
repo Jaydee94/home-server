@@ -59,6 +59,8 @@ env:
   # No Cloudflare WARP: on a home connection YouTube needs no detour. If it ever
   # does, set HT_PROXY to host:port of a proxy of your own.
   HT_WARP: "0"
+  # Localhost only: Caddy (web container) is the one way in and does the auth check.
+  HT_BIND: "127.0.0.1"
   HT_PUBLIC_URL: "http://tubehaus.homeserver"
   # auto: the server's settings page decides who may come in.
   TUBEHAUS_AUTH: "auto"

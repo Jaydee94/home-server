@@ -30,34 +30,30 @@ spec:
           imagePullPolicy: {{ .Values.image.pullPolicy }}
           securityContext:
             {{- toYaml .Values.securityContext | nindent 12 }}
-          ports:
-            - name: api
-              containerPort: 3010
-              protocol: TCP
+          # No containerPort: the server listens on localhost only (HT_BIND), so
+          # only the web container (Caddy, with its auth check) can reach it.
           env:
             {{- range $key, $val := .Values.env }}
             - name: {{ $key }}
               value: {{ $val | quote }}
             {{- end }}
+          # Localhost-only, so no httpGet (the kubelet connects to the pod IP).
+          # Same check as the image's own HEALTHCHECK.
           startupProbe:
-            httpGet:
-              path: /api/p/health
-              port: api
+            exec:
+              command: &health
+                - python3
+                - -c
+                - import urllib.request; urllib.request.urlopen('http://127.0.0.1:3010/api/p/health', timeout=5)
             periodSeconds: 5
+            timeoutSeconds: 10
             failureThreshold: 30
           livenessProbe:
-            httpGet:
-              path: /api/p/health
-              port: api
+            exec:
+              command: *health
             periodSeconds: 30
-            timeoutSeconds: 5
+            timeoutSeconds: 10
             failureThreshold: 3
-          readinessProbe:
-            httpGet:
-              path: /api/p/health
-              port: api
-            periodSeconds: 15
-            timeoutSeconds: 5
           resources:
             {{- toYaml .Values.resources.server | nindent 12 }}
           volumeMounts:

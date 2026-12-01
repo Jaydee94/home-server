@@ -11,7 +11,7 @@ Ein Pod (`argocd/apps/tubehaus`) mit zwei Containern, beide auf dieselbe Version
 | `server` | `ghcr.io/biolend83/tubehaus` | API, YouTube-Engine, Bibliothek, Streams (Port 3010) |
 | `web` | `ghcr.io/biolend83/tubehaus-web` | Web-App und Caddy davor (Port 8080), fragt für jede Anfrage den Server, wer hinein darf |
 
-Der Ingress (Traefik) und der Service zeigen auf den `web`-Container, Caddy erreicht den Server über `127.0.0.1:3010`. Das PVC `tubehaus-data` (10 Gi, `local-path`) liegt unter `/data`: Bibliothek, Einstellungen (`config.json`), Untertitel-Cache, Offline-Speicherungen. Es wird wie alle `local-path`-Volumes vom nächtlichen restic-Backup erfasst ([Backup](26-backup.md)).
+Der Ingress (Traefik) und der Service zeigen auf den `web`-Container, Caddy erreicht den Server über `127.0.0.1:3010`. Der Server lauscht nur auf localhost (`HT_BIND`) und hat keinen Container-Port, damit niemand Caddys Anmeldeprüfung über die Pod-IP umgehen kann. Seine Probes laufen deshalb per `exec`, die Readiness-Probe des Pods geht über Caddy. Das PVC `tubehaus-data` (10 Gi, `local-path`) liegt unter `/data`: Bibliothek, Einstellungen (`config.json`), Untertitel-Cache, Offline-Speicherungen. Es wird wie alle `local-path`-Volumes vom nächtlichen restic-Backup erfasst ([Backup](26-backup.md)).
 
 Cloudflare WARP ist aus (`HT_WARP=0`): Es bräuchte `NET_ADMIN`, und im Heimnetz braucht YouTube keinen Umweg. Sperrt YouTube die Adresse, `HT_PROXY` auf `host:port` eines eigenen Proxys setzen.
 
