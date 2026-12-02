@@ -59,6 +59,8 @@ Ruft eine neue App per `<svc>.<namespace>.svc.cluster.local` in einen dieser Nam
 
 `pihole` und `jellyfin` bekommen Traffic über dedizierte MetalLB-LAN-IPs (`192.168.178.2`, `192.168.178.3`), Jellyfin zusätzlich über einen Klipper-hostPort für Tailscale. Solcher Traffic kommt je nach `externalTrafficPolicy` mit Node- oder Client-IP an und passt auf keinen `podSelector` oder `namespaceSelector`. Eine Absicherung bräuchte getestete `ipBlock`-Regeln für `local_subnet` und `100.64.0.0/10`, bei Jellyfin zusätzlich eine Ausnahme für `media`.
 
+`eufy-mega-security` läuft mit `hostNetwork` (Eufy PPCS braucht UDP-Broadcast ins LAN). NetworkPolicies wirken auf Pods im Host-Netz nicht; Schutz bieten der Bearer-Token des Gateways und UFW, das Port 3218 nur aus LAN, Tailnet und Pod-Netz zulässt ([Eufy Mega Security](29-eufy-mega-security.md)).
+
 Die Infrastruktur-Namespaces bleiben ebenfalls offen:
 
 | Namespace | Grund |

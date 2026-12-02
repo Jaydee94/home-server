@@ -44,7 +44,7 @@ Am Ende gibt das Playbook die ArgoCD-URL und den Befehl zum Auslesen des Admin-P
 | Monitoring | VictoriaMetrics, VictoriaLogs, Grafana, Alertmanager mit Push über ntfy |
 | Automatisierung | Semaphore UI für Playbook-Läufe, Renovate für Versions-Updates |
 | Backup | restic, nächtlich auf die UGREEN NAS |
-| Anwendungen | Home Assistant, Mosquitto, Jellyfin, Media-Stack, Paperless-AI, Homepage, Gotify, Headlamp, Remedy, webtrees, TubeHaus, 7 Days to Die (KubeVirt), RPS-Arena |
+| Anwendungen | Home Assistant (mit Eufy-Kamera), Mosquitto, Jellyfin, Media-Stack, Paperless-AI, Homepage, Gotify, Headlamp, Remedy, webtrees, TubeHaus, 7 Days to Die (KubeVirt), RPS-Arena |
 
 Referenz-Hardware: Intel i5, 32 GB RAM, 512 GB NVMe. Paperless-NGX, Portainer und die Mediendaten liegen auf einer UGREEN NAS, die das Playbook `ansible/ugreen-nas.yml` verwaltet.
 
@@ -122,7 +122,7 @@ Anwendungen
 
 - [Scanner und Paperless](docs/10-scanner.md), [Paperless-AI](docs/12-paperless-ai.md)
 - [Gotify](docs/11-gotify.md), [Homepage](docs/14-homepage.md)
-- [Home Assistant](docs/17-homeassistant.md), [Nuki über MQTT](docs/18-nuki-mqtt.md), [HA-MCP](docs/22-ha-mcp.md)
+- [Home Assistant](docs/17-homeassistant.md), [Nuki über MQTT](docs/18-nuki-mqtt.md), [HA-MCP](docs/22-ha-mcp.md), [Eufy Mega Security](docs/29-eufy-mega-security.md)
 - [Jellyfin](docs/16-jellyfin.md), [Media-Stack](docs/21-media-stack.md)
 - [Gameserver](docs/19-gameserver.md), [Gameserver-UI](docs/20-gameserver-ui.md), [RPS-Arena](docs/25-rps-arena.md)
 - [Remedy](docs/24-remedy.md)

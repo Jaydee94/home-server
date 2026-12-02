@@ -103,6 +103,15 @@
       "allowedVersions": "<26"
     },
     {
+      "description": "Eufy Mega Security publishes several releases a day. Gateway image (argocd/apps/eufy-mega-security/values.yaml) and HA integration (init container in argocd/apps/home-assistant/values.yaml) must carry the same version, so both go into one weekly PR that is never auto-merged: it needs a full HA restart and a check of the camera. Tags have a v prefix, the pins do not.",
+      "matchDatasources": ["github-tags"],
+      "matchPackageNames": ["mscodemonkey/eufy-mega-security"],
+      "extractVersion": "^v(?<version>\\d+\\.\\d+\\.\\d+)$",
+      "groupName": "eufy-mega-security",
+      "schedule": ["before 4am on monday"],
+      "automerge": false
+    },
+    {
       "description": "Renovate publishes several releases a day; bump the pinned validator version at most weekly.",
       "matchDatasources": ["npm"],
       "matchPackageNames": ["renovate"],

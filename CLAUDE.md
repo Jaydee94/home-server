@@ -57,6 +57,7 @@ ssh -i ~/.ssh/id_ed25519 jaydee@192.168.178.127 'sudo kubectl ...'
 | RPS-Arena | http://rps-arena.homeserver, http://192.168.178.127:30808 |
 | webtrees | http://webtrees.homeserver |
 | TubeHaus | http://tubehaus.homeserver |
+| Eufy-Gateway (Login-Seite, hostNetwork) | http://192.168.178.127:3218 |
 | Portainer / Paperless / OpenCode (NAS) | http://jays-ugreen:{9000,8000,4096} |
 
 ## Secrets
@@ -78,7 +79,7 @@ ssh -i ~/.ssh/id_ed25519 jaydee@192.168.178.127 'sudo kubectl ...'
 
 ## Gotchas
 
-Read [docs/gotchas.md](docs/gotchas.md) before touching a component. Sections: Tooling, host hardening, AppArmor, ArgoCD/GitOps, SealedSecrets, MetalLB, NetworkPolicies, Pi-hole/DNS, Tailscale, TLS, Alerting, Grafana, VictoriaLogs, Disk/SMART, Home Assistant/HA-MCP, KubeVirt/Gameserver, Media-Stack, Scanner, Semaphore, UGREEN NAS/Portainer/Paperless.
+Read [docs/gotchas.md](docs/gotchas.md) before touching a component. Sections: Tooling, host hardening, AppArmor, ArgoCD/GitOps, SealedSecrets, MetalLB, NetworkPolicies, Pi-hole/DNS, Tailscale, TLS, Alerting, Grafana, VictoriaLogs, Disk/SMART, Home Assistant/HA-MCP (incl. Eufy), KubeVirt/Gameserver, Media-Stack, Scanner, Semaphore, UGREEN NAS/Portainer/Paperless.
 
 ## Networking
 
