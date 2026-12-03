@@ -18,6 +18,7 @@ home-assistant-0
  ├─ init install-hourly-weather          -> /config/www/hourly-weather/hourly-weather.js
  ├─ init install-ai-automation-suggester -> /config/custom_components/ai_automation_suggester
  ├─ init install-dreame-vacuum           -> /config/custom_components/dreame_vacuum
+ ├─ init install-eufy-mega-security     -> /config/custom_components/eufy_event_gateway
  ├─ ConfigMap ha-theme-midnight (subPath) -> /config/themes/midnight.yaml
  ├─ hostPath Zigbee-Dongle (by-id)        -> /dev/ttyUSB0
  └─ PVC 10Gi local-path                   -> /config
@@ -33,6 +34,7 @@ Die Konfiguration (Integrationen, Dashboards, Tokens) liegt im UI-/Storage-Modus
 | Hourly Weather | Frontend | `decompil3d/lovelace-hourly-weather` (Tags ohne `v`) | `/local/hourly-weather/hourly-weather.js` |
 | AI Automation Suggester | Integration | `ITSpecialist111/ai_automation_suggester` | |
 | Dreame Vacuum | Integration (Dreame D9 Max) | `Tasshack/dreame-vacuum` | |
+| Eufy Mega Security | Integration (eufyCam C37), braucht das Gateway in [`eufy-mega-security`](29-eufy-mega-security.md), gleiche Version | `mscodemonkey/eufy-mega-security` (nur Tags, Renovate `github-tags`) | bringt die Karte `custom:eufy-live-card` selbst mit |
 | Midnight | Theme | im Repo versioniert ([`midnight-theme-configmap.yaml`](../argocd/apps/home-assistant/templates/midnight-theme-configmap.yaml)) | |
 
 Jeder Init-Container (`alpine:3.24`) lädt das gepinnte Release nach `/tmp`, ersetzt das Ziel erst nach erfolgreichem Download und schreibt die Version nach `/config/.extension-versions/<name>`. Stimmt der Marker mit dem Pin überein, lädt er nichts. Home Assistant startet deshalb auch ohne Internet oder DNS, etwa nach einem Stromausfall, solange Pi-hole im selben Cluster noch nicht läuft. Scheitert ein Download, bleibt die alte Kopie und der nächste Pod-Start versucht es erneut. Nur ohne vorhandene Kopie endet der Init-Container mit `Init:Error`.
@@ -48,7 +50,8 @@ Ist das PVC leer, sind diese Schritte in der UI nötig:
 3. AI Automation Suggester hinzufügen und Provider samt API-Key eintragen. Der Key liegt nur in `/config/.storage`.
 4. Dreame Vacuum hinzufügen, bevorzugt lokal mit Geräte-IP (DHCP-Reservierung in der FritzBox) und Miio-Token (`pip install python-miio`, dann `miiocli discover --handshake 1`).
 5. MQTT für das Nuki-Schloss: siehe [Nuki und MQTT](18-nuki-mqtt.md).
-6. Theme wählen: Profil, Theme `midnight`. Der Chart lädt `themes/` bereits per `frontend.themes: !include_dir_merge_named themes`.
+6. Eufy Mega Security mit Gateway-URL und API-Token verbinden: siehe [Eufy Mega Security](29-eufy-mega-security.md#5-integration-in-home-assistant).
+7. Theme wählen: Profil, Theme `midnight`. Der Chart lädt `themes/` bereits per `frontend.themes: !include_dir_merge_named themes`.
 
 ## Zigbee
 
@@ -82,3 +85,4 @@ sudo kubectl -n home-assistant exec home-assistant-0 -- ls -la /dev/ttyUSB0
 
 - [Nuki und MQTT](18-nuki-mqtt.md)
 - [HA-MCP für Claude Code](22-ha-mcp.md)
+- [Eufy Mega Security (eufyCam C37)](29-eufy-mega-security.md)

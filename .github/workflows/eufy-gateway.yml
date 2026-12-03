@@ -1,0 +1,165 @@
+---
+name: eufy-gateway
+
+# Builds the Eufy Mega Security gateway image. Upstream
+# (mscodemonkey/eufy-mega-security) publishes only source: its Home Assistant
+# app and its compose.yaml build eufy_event_gateway/Dockerfile locally. This
+# workflow builds that Dockerfile from the upstream tag pinned in
+# argocd/apps/eufy-mega-security/values.yaml and pushes
+# ghcr.io/jaydee94/eufy-mega-security-gateway:<version>.
+#
+# The HA integration (init container in argocd/apps/home-assistant/values.yaml)
+# talks to this gateway and must have the same version. The "version" job fails
+# if the two pins differ, so a half-applied bump never reaches main.
+#
+# Rollout order on a version bump: the merge triggers this workflow and ArgoCD
+# at the same time. If ArgoCD is faster, the pod sits in ImagePullBackOff for a
+# few minutes and starts once the push below has finished.
+"on":
+  pull_request:
+    paths:
+      - "argocd/apps/eufy-mega-security/values.yaml"
+      - "argocd/apps/home-assistant/values.yaml"
+      - ".github/workflows/eufy-gateway.yml"
+  push:
+    branches: [main]
+    paths:
+      - "argocd/apps/eufy-mega-security/values.yaml"
+      - "argocd/apps/home-assistant/values.yaml"
+      - ".github/workflows/eufy-gateway.yml"
+  workflow_dispatch: {}
+
+# No token permissions by default; every job asks for exactly what it needs.
+permissions: {}
+
+concurrency:
+  group: eufy-gateway-${{ github.event_name == 'pull_request' && github.ref || 'publish' }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  IMAGE: ghcr.io/jaydee94/eufy-mega-security-gateway
+  UPSTREAM: mscodemonkey/eufy-mega-security
+
+jobs:
+  version:
+    name: version (gateway == HA integration)
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    outputs:
+      version: ${{ steps.pins.outputs.version }}
+      exists: ${{ steps.registry.outputs.exists }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Read and compare the pinned versions
+        id: pins
+        run: |
+          set -euo pipefail
+          gateway="$(grep -oP 'eufy-mega-security-gateway:\K[^"'"'"'[:space:]]+' \
+            argocd/apps/eufy-mega-security/values.yaml)"
+          # First VERSION= after the renovate comment of the eufy init container.
+          integration="$(awk '/depName=mscodemonkey\/eufy-mega-security/ {found=1}
+            found && /VERSION=/ {sub(/.*VERSION=/, ""); print; exit}' \
+            argocd/apps/home-assistant/values.yaml)"
+          echo "gateway image:   ${gateway}"
+          echo "HA integration:  ${integration}"
+          if ! [[ "${gateway}" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::Gateway version '${gateway}' is not MAJOR.MINOR.PATCH"
+            exit 1
+          fi
+          if [ "${gateway}" != "${integration}" ]; then
+            echo "::error::Gateway ${gateway} and HA integration ${integration} differ; bump both together"
+            exit 1
+          fi
+          echo "version=${gateway}" >> "$GITHUB_OUTPUT"
+      # The package is public (it inherits the visibility of this repository),
+      # so the check needs no credentials. An existing tag is never rebuilt:
+      # a version names exactly one image.
+      - name: Check whether the image already exists
+        id: registry
+        env:
+          VERSION: ${{ steps.pins.outputs.version }}
+        run: |
+          set -euo pipefail
+          if docker buildx imagetools inspect "${IMAGE}:${VERSION}" >/dev/null 2>&1; then
+            echo "${IMAGE}:${VERSION} exists, nothing to build"
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+          fi
+
+  # Pull requests (and manual runs from a branch other than main): prove the
+  # upstream tag builds, push nothing, hold no registry credentials.
+  build:
+    name: build image (no push)
+    needs: version
+    if: needs.version.outputs.exists != 'true' && (github.event_name == 'pull_request' || github.ref != 'refs/heads/main')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: ${{ env.UPSTREAM }}
+          ref: v${{ needs.version.outputs.version }}
+          persist-credentials: false
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+      - uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: eufy_event_gateway
+          push: false
+          build-args: |
+            BUILD_VERSION=${{ needs.version.outputs.version }}
+            BUILD_ARCH=amd64
+          cache-from: type=gha,scope=eufy-gateway
+
+  build-push:
+    name: build and push image
+    needs: version
+    if: needs.version.outputs.exists != 'true' && github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: ${{ env.UPSTREAM }}
+          ref: v${{ needs.version.outputs.version }}
+          persist-credentials: false
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        id: build
+        with:
+          context: eufy_event_gateway
+          push: true
+          tags: ${{ env.IMAGE }}:${{ needs.version.outputs.version }}
+          build-args: |
+            BUILD_VERSION=${{ needs.version.outputs.version }}
+            BUILD_ARCH=amd64
+          # The source label links the package to this repository (public),
+          # not to upstream; the revision names the upstream tag it was built from.
+          labels: |
+            org.opencontainers.image.source=https://github.com/${{ github.repository }}
+            org.opencontainers.image.version=${{ needs.version.outputs.version }}
+            org.opencontainers.image.revision=${{ env.UPSTREAM }}@v${{ needs.version.outputs.version }}
+            org.opencontainers.image.description=Eufy Mega Security gateway, built from upstream source
+          cache-from: type=gha,scope=eufy-gateway
+          cache-to: type=gha,scope=eufy-gateway,mode=max
+      - name: Summarise the pushed image
+        env:
+          DIGEST: ${{ steps.build.outputs.digest }}
+          VERSION: ${{ needs.version.outputs.version }}
+        run: |
+          {
+            echo "### Pushed ${IMAGE}:${VERSION}"
+            echo
+            echo "Built from \`${UPSTREAM}@v${VERSION}\`, digest \`${DIGEST}\`."
+          } >> "$GITHUB_STEP_SUMMARY"

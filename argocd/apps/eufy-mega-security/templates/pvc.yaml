@@ -1,0 +1,3 @@
+{{- if .Values.sealedSecret.encryptedOptions }}
+{{ include "common.pvc" . }}
+{{- end }}

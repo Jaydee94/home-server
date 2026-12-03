@@ -1,0 +1,51 @@
+---
+# Eufy Mega Security gateway (docs/29-eufy-mega-security.md).
+#
+# Upstream publishes no container image, so .github/workflows/eufy-gateway.yml
+# builds eufy_event_gateway/Dockerfile from the upstream tag named here and
+# pushes it to GHCR. The HA integration (init container in
+# argocd/apps/home-assistant/values.yaml) must use the same version; Renovate
+# bumps both in one grouped PR and the workflow fails if they differ.
+# renovate: datasource=github-tags depName=mscodemonkey/eufy-mega-security
+image: "ghcr.io/jaydee94/eufy-mega-security-gateway:0.1.286"
+imagePullPolicy: IfNotPresent
+
+# Eufy PPCS (snapshots and live video) finds the camera by UDP broadcast on the
+# LAN and through Eufy's rendezvous servers (UDP 32100). Neither works reliably
+# from the NATed pod network, so the pod runs in the host network namespace,
+# like the upstream Home Assistant app (host_network: true). Consequences:
+#   * Port 3218 is open on the node; UFW only lets LAN, Tailnet and pods in.
+#   * NetworkPolicies do not apply to this pod; the API needs the bearer token.
+#   * The Deployment must use strategy Recreate (two pods cannot both bind 3218).
+hostNetwork: true
+
+service:
+  type: ClusterIP
+  port: 3218
+
+persistence:
+  enabled: true
+  accessMode: ReadWriteOnce
+  # Eufy session, generated API token (/data/api_token) and retained snapshots.
+  # Losing it means a new Eufy sign-in (possibly CAPTCHA/e-mail code) and a new
+  # token in the HA integration.
+  size: 1Gi
+  storageClassName: local-path
+
+# Credentials of the dedicated Eufy guest account as the JSON options file that
+# the upstream launcher (run.sh) reads from /data/options.json:
+#   {"username": "...", "password": "...", "country": "DE"}
+# Sealed as one value, see docs/29-eufy-mega-security.md. While this is empty,
+# only the Service is rendered: no SealedSecret, no PVC, no Deployment.
+sealedSecret:
+  secretName: eufy-mega-security-options
+  encryptedOptions: ""
+
+resources:
+  requests:
+    cpu: 50m
+    memory: 128Mi
+  limits:
+    # ffmpeg runs inside the gateway while a live view or snapshot is active.
+    cpu: "1"
+    memory: 768Mi

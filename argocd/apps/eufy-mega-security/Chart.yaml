@@ -1,0 +1,27 @@
+---
+apiVersion: v2
+name: eufy-mega-security
+description: |
+  Eufy Mega Security gateway: signs in to the Eufy cloud with a dedicated
+  guest account, receives push events and serves snapshots and live video
+  (Eufy PPCS) to the Home Assistant integration eufy_event_gateway.
+type: application
+version: 0.1.0
+# No appVersion on purpose: the upstream version lives only in the image tag in
+# values.yaml (and in the HA integration pin), where Renovate bumps it.
+keywords:
+  - eufy
+  - camera
+  - home-assistant
+home: https://github.com/mscodemonkey/eufy-mega-security
+sources:
+  - https://github.com/mscodemonkey/eufy-mega-security
+maintainers:
+  - name: home-server-admin
+dependencies:
+  # Shared templates (names/labels, Service, PVC). Resolved by
+  # `helm dependency build`, also by the ArgoCD repo-server.
+  # See argocd/lib/common/README.md.
+  - name: common
+    version: 0.1.0
+    repository: file://../../lib/common
