@@ -56,7 +56,7 @@ swap_file_size_mb: 4096   # 4 GB
 # upstream installer when the installed version differs from this value.
 # Emptying the value switches back to "follow k3s_channel on every run".
 # renovate: datasource=github-releases depName=k3s-io/k3s versioning=regex:^v(?<major>\d+)\.(?<minor>\d+)\.(?<patch>\d+)\+k3s(?<build>\d+)$
-k3s_version: "v1.37.2+k3s1"
+k3s_version: "v1.37.3+k3s1"
 k3s_channel: stable
 k3s_server_ip: "{{ ansible_default_ipv4.address }}"
 k3s_pod_cidr: "10.42.0.0/16"
