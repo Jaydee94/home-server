@@ -275,15 +275,4 @@
     path: /var/lib/rancher/k3s/server/manifests/gateway-api-crd.yaml
     regexp: '^\s+forceConflicts:\s+true'
     state: absent
-  register: gateway_manifest_patched
-
-- name: Wait for gateway-api-crd helm job to succeed after manifest patch
-  ansible.builtin.command: >
-    kubectl wait job/helm-install-gateway-api-crd
-    -n kube-system
-    --for=condition=Complete
-    --timeout=120s
-  environment:
-    KUBECONFIG: /etc/rancher/k3s/k3s.yaml
-  when: gateway_manifest_patched.changed
-  changed_when: false
+  notify: Wait for gateway-api-crd helm job

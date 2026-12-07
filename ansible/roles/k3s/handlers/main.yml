@@ -8,3 +8,13 @@
     name: k3s
     state: restarted
   when: not (k3s_install is defined and k3s_install is changed)
+
+- name: Wait for gateway-api-crd helm job
+  ansible.builtin.command: >
+    kubectl wait job/helm-install-gateway-api-crd
+    -n kube-system
+    --for=condition=Complete
+    --timeout=120s
+  environment:
+    KUBECONFIG: /etc/rancher/k3s/k3s.yaml
+  changed_when: false
