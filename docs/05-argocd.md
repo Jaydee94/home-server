@@ -12,6 +12,8 @@ ArgoCD synct alles unter `argocd/apps/` aus dem Branch `main` in den Cluster, au
 | Chart | `argo/argo-cd` |
 | Bootstrap | [`argocd/bootstrap/`](../argocd/bootstrap/) |
 
+![Von der Änderung zum laufenden Dienst: Pull Request, CI, ArgoCD und die Apps im Cluster](blueprints/gitops.gif)
+
 ## Konfiguration
 
 | Variable | Wert | Zweck |
