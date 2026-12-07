@@ -193,7 +193,7 @@ home-assistant:
     # Nach einem Update HA komplett neu starten. docs/29-eufy-mega-security.md
     # renovate: datasource=github-tags depName=mscodemonkey/eufy-mega-security
     - name: install-eufy-mega-security
-      image: alpine:3.24
+      image: alpine:3.25
       command: ["/bin/sh", "-c"]
       args:
         - |
