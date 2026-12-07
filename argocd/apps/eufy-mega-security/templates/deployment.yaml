@@ -1,0 +1,86 @@
+{{- if .Values.sealedSecret.encryptedOptions -}}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "common.fullname" . }}
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "common.labels" . | nindent 4 }}
+spec:
+  replicas: 1
+  # hostNetwork: the old pod must release port 3218 before the new one starts.
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      {{- include "common.selectorLabels" . | nindent 6 }}
+  template:
+    metadata:
+      labels:
+        {{- include "common.selectorLabels" . | nindent 8 }}
+    spec:
+      hostNetwork: {{ .Values.hostNetwork }}
+      # Keep cluster DNS despite the host network (Eufy cloud names resolve
+      # either way; svc names only through CoreDNS).
+      dnsPolicy: {{ ternary "ClusterFirstWithHostNet" "ClusterFirst" .Values.hostNetwork }}
+      automountServiceAccountToken: false
+      # Upstream's launcher stops the gateway on SIGTERM; it closes open
+      # camera sessions within its own 30 s stop grace (compose.yaml).
+      terminationGracePeriodSeconds: 30
+      containers:
+        - name: gateway
+          image: {{ .Values.image | quote }}
+          imagePullPolicy: {{ .Values.imagePullPolicy }}
+          # Upstream image runs as root and writes /data on a local-path
+          # volume (no fsGroup support), so only privilege escalation and
+          # capabilities are taken away.
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: ["ALL"]
+          ports:
+            - name: http
+              containerPort: 3218
+              protocol: TCP
+          # /live only proves the process runs, not the Eufy sign-in (an open
+          # CAPTCHA must not cause a restart loop). run.sh itself gives the
+          # gateway 60 s to come up.
+          startupProbe:
+            httpGet:
+              path: /live
+              port: http
+            periodSeconds: 5
+            failureThreshold: 24
+          livenessProbe:
+            httpGet:
+              path: /live
+              port: http
+            periodSeconds: 30
+            timeoutSeconds: 5
+            failureThreshold: 3
+          readinessProbe:
+            httpGet:
+              path: /live
+              port: http
+            periodSeconds: 10
+            timeoutSeconds: 5
+          resources:
+            {{- toYaml .Values.resources | nindent 12 }}
+          volumeMounts:
+            - name: data
+              mountPath: /data
+            # run.sh reads exactly /data/options.json. subPath mounts do not
+            # follow Secret updates: restart the pod after resealing.
+            - name: options
+              mountPath: /data/options.json
+              subPath: options.json
+              readOnly: true
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: {{ include "common.fullname" . }}-data
+        - name: options
+          secret:
+            secretName: {{ .Values.sealedSecret.secretName }}
+            defaultMode: 0400
+{{- end }}

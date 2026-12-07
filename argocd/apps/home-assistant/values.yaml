@@ -186,6 +186,49 @@ home-assistant:
         - name: home-assistant
           mountPath: /config
 
+    # Eufy Mega Security — Python-Custom-Integration für die eufyCam C37 (Domain
+    # eufy_event_gateway). Spricht mit dem Gateway in argocd/apps/eufy-mega-security;
+    # beide MÜSSEN dieselbe Version haben (der Workflow eufy-gateway prüft das,
+    # Renovate bumpt beide in einem PR). Upstream hat nur Tags, keine Releases.
+    # Nach einem Update HA komplett neu starten. docs/29-eufy-mega-security.md
+    # renovate: datasource=github-tags depName=mscodemonkey/eufy-mega-security
+    - name: install-eufy-mega-security
+      image: alpine:3.25
+      command: ["/bin/sh", "-c"]
+      args:
+        - |
+          set -eu
+          VERSION=0.1.286
+          NAME=eufy_event_gateway
+          DEST="/config/custom_components/${NAME}"
+          MARKER="/config/.extension-versions/${NAME}"
+          SRC="/tmp/eufy-mega-security-${VERSION}/custom_components/${NAME}"
+          STAGE="/config/.extension-versions/.staging-${NAME}"
+          if [ -d "${DEST}" ] && [ "$(cat "${MARKER}" 2>/dev/null || true)" = "${VERSION}" ]; then
+            echo "${NAME} ${VERSION} is already installed, skipping the download"
+            exit 0
+          fi
+          if apk add --no-cache curl tar \
+            && curl -fsSL "https://github.com/mscodemonkey/eufy-mega-security/archive/refs/tags/v${VERSION}.tar.gz" -o "/tmp/${NAME}.tgz" \
+            && tar -xzf "/tmp/${NAME}.tgz" -C /tmp \
+            && [ -d "${SRC}" ]; then
+            mkdir -p /config/custom_components /config/.extension-versions
+            rm -rf "${STAGE}"
+            cp -r "${SRC}" "${STAGE}"
+            rm -rf "${DEST}"
+            mv "${STAGE}" "${DEST}"
+            echo "${VERSION}" > "${MARKER}"
+            echo "${NAME} ${VERSION} installed"
+          elif [ -d "${DEST}" ]; then
+            echo "WARNING: download of ${NAME} ${VERSION} failed, keeping the installed copy ($(cat "${MARKER}" 2>/dev/null || echo "version unknown"))"
+          else
+            echo "ERROR: download of ${NAME} ${VERSION} failed and no copy is installed" >&2
+            exit 1
+          fi
+      volumeMounts:
+        - name: home-assistant
+          mountPath: /config
+
   configuration:
     enabled: true
     forceInit: true

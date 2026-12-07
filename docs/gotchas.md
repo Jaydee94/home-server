@@ -111,6 +111,8 @@ Zentrale Sammlung der nicht offensichtlichen Fallstricke dieses Setups. Service-
 - **Frontend-Karten einmal von Hand als Lovelace-Ressource registrieren.** Die Erweiterungen kommen ohne HACS per Init-Container, die Ressourcen trägt man unter *Einstellungen > Dashboards > Ressourcen* ein ([Home Assistant](17-homeassistant.md)).
 - **Nuki braucht den Broker auf der MetalLB-IP `192.168.178.4:1883`.** Nötig ist Firmware ab 4.0.28. Solange das SealedSecret `mosquitto-auth` leer ist, bleibt der Mosquitto-Pod in `ContainerCreating` ([Nuki MQTT](18-nuki-mqtt.md)).
 - **Die HA-NetworkPolicy muss Ingress aus dem Namespace `ha-mcp` erlauben.** Fehlt die Regel, bekommt HA-MCP einen Timeout statt einer Fehlermeldung ([HA-MCP](22-ha-mcp.md)).
+- **Eufy-Gateway und HA-Integration nur gemeinsam aktualisieren.** Image-Tag in `eufy-mega-security/values.yaml` und `VERSION=` des Init-Containers `install-eufy-mega-security` müssen gleich sein, der Workflow `eufy-gateway` bricht sonst ab. Nach dem Update HA komplett neu starten ([Eufy](29-eufy-mega-security.md)).
+- **Das Eufy-Gateway läuft mit `hostNetwork`.** PPCS (Snapshots, Live-Bild) braucht UDP-Broadcast ins LAN. Deshalb `strategy: Recreate`, keine NetworkPolicy-Wirkung und Port 3218 auf dem Node (nur LAN/Tailnet per UFW). Kommen Events, aber kein Bild, zuerst prüfen, ob die Kamera im selben LAN hängt ([Eufy](29-eufy-mega-security.md)).
 
 ## KubeVirt / Gameserver
 
