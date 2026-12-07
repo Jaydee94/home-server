@@ -45,7 +45,7 @@ home-assistant:
     # via hacs.json: content_in_root=false, filename=bubble-card.js).
     # renovate: datasource=github-releases depName=Clooos/Bubble-Card
     - name: install-bubble-card
-      image: alpine:3.24
+      image: alpine:3.25
       command: ["/bin/sh", "-c"]
       args:
         - |
@@ -78,7 +78,7 @@ home-assistant:
     # Hourly Weather Card — Lovelace-Frontend-Ressource (#88). Tag ohne v-Präfix.
     # renovate: datasource=github-releases depName=decompil3d/lovelace-hourly-weather
     - name: install-hourly-weather
-      image: alpine:3.24
+      image: alpine:3.25
       command: ["/bin/sh", "-c"]
       args:
         - |
@@ -111,7 +111,7 @@ home-assistant:
     # AI Automation Suggester — Python-Custom-Integration (#89)
     # renovate: datasource=github-releases depName=ITSpecialist111/ai_automation_suggester
     - name: install-ai-automation-suggester
-      image: alpine:3.24
+      image: alpine:3.25
       command: ["/bin/sh", "-c"]
       args:
         - |
@@ -150,7 +150,7 @@ home-assistant:
     # Dreame Vacuum — Python-Custom-Integration für Dreame D9 Max (#90)
     # renovate: datasource=github-releases depName=Tasshack/dreame-vacuum
     - name: install-dreame-vacuum
-      image: alpine:3.24
+      image: alpine:3.25
       command: ["/bin/sh", "-c"]
       args:
         - |
