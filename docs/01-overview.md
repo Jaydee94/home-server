@@ -91,3 +91,5 @@ Alle MetalLB-Pools haben `autoAssign: false`. Eine IP bekommt nur ein Service, d
 ## Sicherheit
 
 Am Router ist kein Port freigegeben. UFW erlaubt 80, 443 und UDP 41641 von überall, alles Weitere nur aus LAN, Tailnet und den k3s-Netzen. NodePorts und Traefik laufen an UFW vorbei ([Gotchas](gotchas.md#host-hardening-common-rolle)). SSH akzeptiert nur Keys. Host-Secrets liegen als Ansible-Vault-Werte in [`all.yml`](../ansible/group_vars/all.yml), Cluster-Secrets als `SealedSecret` im Repo, und ArgoCD liest das Repo nur.
+
+![Wie Passwörter ins Git dürfen: kubeseal verschlüsselt, der Controller im Cluster entschlüsselt](blueprints/sealed-secrets.gif)

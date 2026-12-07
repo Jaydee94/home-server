@@ -23,6 +23,8 @@ Pi-hole 192.168.178.2:53 (k3s, MetalLB)
   └── alles andere  → 192.168.178.1 (FritzBox), 9.9.9.9 (Quad9)
 ```
 
+![Wie jellyfin.homeserver ankommt: Pi-hole löst den Namen auf, Traefik leitet an die App weiter](blueprints/request-path.gif)
+
 Es gibt drei Wege, auf denen Namen aufgelöst werden:
 
 | Wer | Weg | Bei Ausfall von Pi-hole |
