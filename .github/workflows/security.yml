@@ -41,7 +41,7 @@ jobs:
           scanners: misconfig,secret
           format: sarif
           output: trivy-results.sarif
-          version: v0.76.2
+          version: v0.77.0
           # Report only what is worth acting on. Without
           # limit-severities-for-sarif the action drops the severity filter
           # for SARIF output and uploads every LOW/MEDIUM finding as an alert.
@@ -68,7 +68,7 @@ jobs:
           scan-ref: .
           scanners: misconfig,secret
           format: table
-          version: v0.76.2
+          version: v0.77.0
           severity: HIGH,CRITICAL
           trivyignores: .github/trivy-gate-baseline.yaml
           # The SARIF report written above is not source code.
@@ -223,7 +223,7 @@ jobs:
           image-ref: ${{ matrix.image }}
           format: sarif
           output: trivy-image-results.sarif
-          version: v0.76.2
+          version: v0.77.0
           # Only findings that can be acted on: HIGH/CRITICAL with a fix
           # available. limit-severities-for-sarif makes the severity filter
           # apply to SARIF output too (the action drops it otherwise).
