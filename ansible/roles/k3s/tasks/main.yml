@@ -262,3 +262,28 @@
 - name: Show system pod status
   ansible.builtin.debug:
     var: k3s_system_pods.stdout_lines
+
+# ---- Workarounds for known k3s issues ----------------------
+# k3s ≥1.37.3 ships gateway-api-crd.yaml with forceConflicts: true, which
+# Helm 3.17+ rejects when server-side apply is disabled (the klipper-helm
+# default). The mismatch creates an infinite install-loop that pegs a full
+# CPU core and causes thermal throttling. Remove the flag so the Addon
+# controller re-runs the Job with compatible options. No-op once k3s ships
+# a fixed manifest.
+- name: Remove incompatible forceConflicts flag from gateway-api-crd manifest
+  ansible.builtin.lineinfile:
+    path: /var/lib/rancher/k3s/server/manifests/gateway-api-crd.yaml
+    regexp: '^\s+forceConflicts:\s+true'
+    state: absent
+  register: gateway_manifest_patched
+
+- name: Wait for gateway-api-crd helm job to succeed after manifest patch
+  ansible.builtin.command: >
+    kubectl wait job/helm-install-gateway-api-crd
+    -n kube-system
+    --for=condition=Complete
+    --timeout=120s
+  environment:
+    KUBECONFIG: /etc/rancher/k3s/k3s.yaml
+  when: gateway_manifest_patched.changed
+  changed_when: false
