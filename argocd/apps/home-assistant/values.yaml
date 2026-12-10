@@ -116,7 +116,7 @@ home-assistant:
       args:
         - |
           set -eu
-          VERSION=1.7.0
+          VERSION=1.8.0
           NAME=ai_automation_suggester
           DEST="/config/custom_components/${NAME}"
           MARKER="/config/.extension-versions/${NAME}"
