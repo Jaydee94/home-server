@@ -52,7 +52,7 @@ env:
   KUBECONFORM_SHA256: "9bc2bffbf71f261128533edaf912153948b7ff238f9a531ae6d34466ec287883"
   # Same Helm 3 line that the k3s role installs on the host.
   # renovate: datasource=github-releases depName=helm/helm
-  HELM_VERSION: "v3.22.1"
+  HELM_VERSION: "v3.22.2"
 
 jobs:
   kubeconform:
