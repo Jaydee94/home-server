@@ -66,7 +66,7 @@ k3s_service_cidr: "10.43.0.0/16"
 # Pinned and tracked by Renovate (Helm 3 only — the role uses the get-helm-3
 # installer; major updates are disabled in renovate.json). Empty = latest Helm 3.
 # renovate: datasource=github-releases depName=helm/helm
-helm_version: "v3.22.1"
+helm_version: "v3.22.2"
 
 # ---- ArgoCD ------------------------------------------------
 # ArgoCD manages itself: chart version and Helm values live in
