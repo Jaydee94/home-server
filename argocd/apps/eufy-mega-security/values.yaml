@@ -7,7 +7,7 @@
 # argocd/apps/home-assistant/values.yaml) must use the same version; Renovate
 # bumps both in one grouped PR and the workflow fails if they differ.
 # renovate: datasource=github-tags depName=mscodemonkey/eufy-mega-security
-image: "ghcr.io/jaydee94/eufy-mega-security-gateway:0.1.286"
+image: "ghcr.io/jaydee94/eufy-mega-security-gateway:0.1.291"
 imagePullPolicy: IfNotPresent
 
 # Eufy PPCS (snapshots and live video) finds the camera by UDP broadcast on the
