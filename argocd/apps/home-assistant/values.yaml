@@ -198,7 +198,7 @@ home-assistant:
       args:
         - |
           set -eu
-          VERSION=0.1.286
+          VERSION=0.1.291
           NAME=eufy_event_gateway
           DEST="/config/custom_components/${NAME}"
           MARKER="/config/.extension-versions/${NAME}"
