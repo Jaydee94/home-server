@@ -83,7 +83,7 @@ home-assistant:
       args:
         - |
           set -eu
-          VERSION=7.2.0
+          VERSION=7.3.0
           NAME=hourly-weather
           DEST=/config/www/hourly-weather/hourly-weather.js
           MARKER="/config/.extension-versions/${NAME}"
