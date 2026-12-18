@@ -10,7 +10,7 @@ bekommen ihn per Node-Sharing, ein Port ins Internet ist nicht offen.
 | Namespace | `gameserver` (VM), `kubevirt`, `cdi` (Operatoren) |
 | Quelle | [`argocd/apps/gameserver/`](../argocd/apps/gameserver/) (Helm), [`argocd/apps/kubevirt/`](../argocd/apps/kubevirt/) (Kustomize) |
 | Versionen | 7DTD V3.5.0 (b16), Image `vinanrra/7dtd-server:v0.10.0`; KubeVirt v1.9.1, CDI v1.66.1 (Renovate, `kustomization.yaml`) |
-| Welt | RWG „Old Suhenava Valley“, Seed `ZCPM-V35`, 8192, Spielstand `ZCPM-V35` |
+| Welt | RWG „Old Dodixi County“, Seed `ZCPM-V35`, 6144, Spielstand `ZCPM-V35` |
 | Mods | [Umstieg auf V3.5](30-7dtd-v35-migration.md) |
 
 ## Architektur
