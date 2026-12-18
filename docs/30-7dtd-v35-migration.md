@@ -1,7 +1,7 @@
 # 7DTD: Umstieg von V2.6 auf V3.5
 
-Der [Gameserver](19-gameserver.md) läuft seit dem 18.12.2026 mit V3.5.0 (b16) in einer neuen RWG-Welt („Old Suhenava
-Valley“, Seed `ZCPM-V35`, 8192). Der V2.6-Spielstand ist archiviert. Den Fortschritt der Spieler stellt die
+Der [Gameserver](19-gameserver.md) läuft seit dem 18.12.2026 mit V3.5.0 (b16) in einer neuen RWG-Welt („Old Dodixi
+County“, Seed `ZCPM-V35`, 6144). Der V2.6-Spielstand ist archiviert. Den Fortschritt der Spieler stellt die
 [Gameserver-UI](20-gameserver-ui.md) auf der Seite Spieler wieder her.
 
 ## Archiv des V2.6-Stands
