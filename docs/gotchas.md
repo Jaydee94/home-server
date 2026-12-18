@@ -124,6 +124,10 @@ Zentrale Sammlung der nicht offensichtlichen Fallstricke dieses Setups. Service-
 - **Das SealedSecret `gameserver-cloudinit` enthält die komplette Userdata.** Jede Änderung heißt neu versiegeln und `values.yaml` aktualisieren ([Gameserver](19-gameserver.md)).
 - **Tailscale-Node-Sharing mit `tag:gameserver` braucht den Tag in `tagOwners`.** Ein tag-basiertes `dst` macht Probleme ([tailscale/tailscale#14445](https://github.com/tailscale/tailscale/issues/14445)). Workaround: Grant direkt auf die Tailscale-IP.
 
+- **7DTD V3 verlangt .NET Framework 4.8 für DLL-Mods.** Gegen `net472` gebaut, findet der Compiler `Assembly-CSharp` nicht (MSB3275 auf `BhvrAnalyticsMS`). Kisten sind seit V3 `TileEntityComposite` mit `TEFeatureStorage`, siehe [Umstieg auf V3.5](30-7dtd-v35-migration.md).
+- **Spielregeln stehen seit V3 im `SandboxCode`.** `LootAbundance`, `XPMultiplier` & Co. in der `serverconfig.xml` ignoriert der Server stillschweigend ([Gameserver: Fallstricke](19-gameserver.md#fallstricke)).
+- **`givexp` wirkt mit dem XP-Multiplikator.** Der Client verbucht die XP mit Bonus, bei 300 % kommt das Dreifache an.
+
 ## Media-Stack
 
 - **Downloads und Bibliothek liegen im selben SMB-Mount (cifs `uid=1001`).** Imports sind so serverseitige Moves, Hardlinks gehen über SMB nicht. Das Jellyfin-PV mountet denselben Share mit `uid=0` ([Media-Stack](21-media-stack.md)).

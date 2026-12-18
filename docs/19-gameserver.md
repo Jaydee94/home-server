@@ -9,7 +9,9 @@ bekommen ihn per Node-Sharing, ein Port ins Internet ist nicht offen.
 | Verwaltung | [Gameserver-UI](20-gameserver-ui.md), http://gameserver.homeserver |
 | Namespace | `gameserver` (VM), `kubevirt`, `cdi` (Operatoren) |
 | Quelle | [`argocd/apps/gameserver/`](../argocd/apps/gameserver/) (Helm), [`argocd/apps/kubevirt/`](../argocd/apps/kubevirt/) (Kustomize) |
-| Versionen | KubeVirt v1.9.1, CDI v1.66.1 (Renovate, `kustomization.yaml`) |
+| Versionen | 7DTD V3.5.0 (b16), Image `vinanrra/7dtd-server:v0.10.0`; KubeVirt v1.9.1, CDI v1.66.1 (Renovate, `kustomization.yaml`) |
+| Welt | RWG „Old Suhenava Valley“, Seed `ZCPM-V35`, 8192, Spielstand `ZCPM-V35` |
+| Mods | [Umstieg auf V3.5](30-7dtd-v35-migration.md) |
 
 ## Architektur
 
@@ -22,7 +24,7 @@ argocd/apps/gameserver
   └─ VirtualMachine 7dtd-server          4 Kerne, 10Gi RAM, feste MAC
        ├─ tailscaled (tag:gameserver)
        └─ Docker: vinanrra/7dtd-server, network_mode host
-            26900 TCP/UDP Spiel · 26901-26902 UDP · 8080 Web-Dashboard · 8081 Telnet
+            26900 TCP/UDP Spiel · 26902 UDP · 8081 Telnet (nur localhost)
 ```
 
 Ein Pod reicht nicht, weil Node-Sharing einen eigenen Tailscale-Node mit eigener Identität verlangt.
@@ -94,8 +96,8 @@ runcmd:
 
   - mkdir -p /opt/7dtd/data /opt/7dtd/config /opt/7dtd/mods
 
-  # serverconfig.xml: hier gekürzt. Die Datei MUSS die vollständige 7DTD-Config (~98 Properties) enthalten,
-  # siehe Fallstricke. TelnetPassword leer lassen.
+  # serverconfig.xml: hier gekürzt. Die Datei MUSS die vollständige 7DTD-Config (V3.5: 68 Properties) enthalten,
+  # siehe Fallstricke. TelnetPassword leer lassen. Spielregeln stehen seit V3 im SandboxCode.
   - |
     cat > /opt/7dtd/config/serverconfig.xml << 'XMLEOF'
     <?xml version="1.0"?>
@@ -105,9 +107,6 @@ runcmd:
       <property name="ServerMaxPlayerCount" value="8"/>
       <property name="ServerPort"           value="26900"/>
       <property name="EACEnabled"           value="false"/>
-      <property name="ControlPanelEnabled"  value="true"/>
-      <property name="ControlPanelPort"     value="8080"/>
-      <property name="ControlPanelPassword" value="DEIN_WEBADMIN_PASSWORT"/>
       <property name="TelnetEnabled"        value="true"/>
       <property name="TelnetPort"           value="8081"/>
       <property name="TelnetPassword"       value=""/>
@@ -119,18 +118,25 @@ runcmd:
     cat > /opt/7dtd/docker-compose.yml << 'COMPOSEEOF'
     services:
       7dtd-server:
-        image: vinanrra/7dtd-server:<fester-tag>   # kein :stable, ein Rebuild zöge sonst eine unbekannte Version
+        image: vinanrra/7dtd-server:v0.10.0   # fester Image-Tag; die Spielversion kommt über VERSION
         container_name: 7dtd-server
         network_mode: host
         restart: unless-stopped
-        environment: [START_MODE=1, PUID=1000, PGID=1000, TimeZone=Europe/Berlin]
+        environment: [START_MODE=1, VERSION=stable, PUID=1000, PGID=1000, TimeZone=Europe/Berlin]
         volumes:
-          - serverfiles:/home/sdtdserver/serverfiles     # benanntes Volume, sonst ~16 GB Redownload
+          - serverfiles:/home/sdtdserver/serverfiles     # ~17 GB Spielinstallation
+          - lgsm-config:/home/sdtdserver/lgsm/config-lgsm/sdtdserver
+          - lgsm-backup:/home/sdtdserver/lgsm/backup
+          - logs:/home/sdtdserver/log
           - /opt/7dtd/data:/home/sdtdserver/.local/share/7DaysToDie
           - /opt/7dtd/config/serverconfig.xml:/home/sdtdserver/serverfiles/sdtdserver.xml
           - /opt/7dtd/mods:/home/sdtdserver/serverfiles/Mods
+    # Alle Image-Volumes benannt: anonyme Volumes legt jedes "compose up" neu an
     volumes:
-      serverfiles:
+      serverfiles: { name: sdtd-serverfiles }
+      lgsm-config: { name: sdtd-lgsm-config }
+      lgsm-backup: { name: sdtd-lgsm-backup }
+      logs: { name: sdtd-logs }
     COMPOSEEOF
 
   - cd /opt/7dtd && docker compose up -d
@@ -226,8 +232,12 @@ Die Themen KVM, AppArmor, Bootstrap-Reihenfolge, `runStrategy` und Tailscale-Tag
   `502 "Telnet timeout"`.
 - Der Mods-Bind-Mount überdeckt `serverfiles/Mods` samt den mitgelieferten Mods (`0_TFP_Harmony` ist für DLL-Mods
   Pflicht). Nach dem ersten Install einmal kopieren:
-  `sudo cp -an /var/lib/docker/volumes/<serverfiles-vol>/_data/Mods/. /opt/7dtd/mods/`. Neue Mounts greifen erst
-  nach `docker compose up -d`, ein `restart` reicht nicht.
-- Ist `serverfiles` versehentlich ein anonymes Volume, legt jedes `docker compose up -d` eine leere Installation an.
-  Das alte Volume (`sudo docker volume ls`, ca. 16 GB) lässt sich in der Compose-Datei als
-  `serverfiles: { external: true, name: <volume-id> }` wieder einhängen.
+  `sudo cp -an "$(sudo docker volume inspect sdtd-serverfiles -f '{{.Mountpoint}}')/Mods/." /opt/7dtd/mods/`.
+  Neue Mounts greifen erst nach `docker compose up -d`, ein `restart` reicht nicht.
+- Das Image deklariert fünf Volumes. Sind sie nicht alle benannt, legt jedes `docker compose up -d` anonyme Volumes
+  an. Bis V2.6 sammelten sich so 20 Volumes und eine verwaiste 17-GB-Installation, die Disk lief auf 96 %.
+- Seit V3 stehen XP, Loot, Tageslänge, Zombie-Tempo, Blutmond und Stack-Größen im `SandboxCode`, nicht mehr als
+  einzelne Properties. Alte Properties wie `LootAbundance` ignoriert der Server. `getsandboxoptions` zeigt die
+  aktiven Werte, `sandboxinfo` (Mod HomeServerTools) alle Optionen mit Index und Werteliste. Der Code ist `A` plus
+  je drei Buchstaben pro geänderter Option: zwei für den Options-Index, einer für den Wert-Index (Basis 26, `A` = 0).
+  Er gilt beim Anlegen eines Spielstands.
