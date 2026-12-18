@@ -31,7 +31,7 @@ export function buildConfigModel(xml: string, schema: FieldDef[] = CONFIG_SCHEMA
       label: name,
       category: "Sonstige",
       type: "text",
-      description: "Unbekannte Property (nicht im V2.6-Schema).",
+      description: "Unbekannte Property (nicht im V3.5-Schema).",
       default: "",
       current: value,
       inFile: true,

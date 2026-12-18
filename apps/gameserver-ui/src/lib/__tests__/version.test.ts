@@ -20,4 +20,9 @@ describe("parseVersion", () => {
   it("gibt null zurück, wenn keine Version gefunden wird", () => {
     expect(parseVersion("Total of 0 in the game")).toBeNull();
   });
+
+  it("erkennt das V3.5-Format", () => {
+    const out = "Game version: V 3.5.0 (b16) Compatibility Version: V 3.5.0\nMod TFP_Harmony: 1.1.1.1";
+    expect(parseVersion(out)).toBe("V 3.5.0 (b16)");
+  });
 });

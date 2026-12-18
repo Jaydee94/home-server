@@ -1,0 +1,1353 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Generiert von tools/gen_buffs.py, nicht von Hand ändern. -->
+<configs>
+  <append xpath="/buffs">
+    <!-- craftingHarvestingTools (max 100) -->
+    <buff name="hst_reset_craftingHarvestingTools" hidden="true" remove_on_death="false">
+      <stack_type value="replace"/>
+      <duration value="1"/>
+      <effect_group>
+        <triggered_effect trigger="onSelfBuffStart" action="SetProgressionLevel" progression_name="craftingHarvestingTools" level="0"/>
+      </effect_group>
+    </buff>
+    <buff name="hst_add_craftingHarvestingTools_1" hidden="true" remove_on_death="false">
+      <stack_type value="replace"/>
+      <duration value="1"/>
+      <effect_group>
+        <triggered_effect trigger="onSelfBuffStart" action="AddProgressionLevel" progression_name="craftingHarvestingTools" level="1"/>
+      </effect_group>
+    </buff>
+    <buff name="hst_add_craftingHarvestingTools_2" hidden="true" remove_on_death="false">
+      <stack_type value="replace"/>
+      <duration value="1"/>
+      <effect_group>
+        <triggered_effect trigger="onSelfBuffStart" action="AddProgressionLevel" progression_name="craftingHarvestingTools" level="2"/>
+      </effect_group>
+    </buff>
+    <buff name="hst_add_craftingHarvestingTools_4" hidden="true" remove_on_death="false">
+      <stack_type value="replace"/>
+      <duration value="1"/>
+      <effect_group>
+        <triggered_effect trigger="onSelfBuffStart" action="AddProgressionLevel" progression_name="craftingHarvestingTools" level="4"/>
+      </effect_group>
+    </buff>
+    <buff name="hst_add_craftingHarvestingTools_8" hidden="true" remove_on_death="false">
+      <stack_type value="replace"/>
+      <duration value="1"/>
+      <effect_group>
+        <triggered_effect trigger="onSelfBuffStart" action="AddProgressionLevel" progression_name="craftingHarvestingTools" level="8"/>
+      </effect_group>
+    </buff>
+    <buff name="hst_add_craftingHarvestingTools_16" hidden="true" remove_on_death="false">
+      <stack_type value="replace"/>
+      <duration value="1"/>
+      <effect_group>
+        <triggered_effect trigger="onSelfBuffStart" action="AddProgressionLevel" progression_name="craftingHarvestingTools" level="16"/>
+      </effect_group>
+    </buff>
+    <buff name="hst_add_craftingHarvestingTools_32" hidden="true" remove_on_death="false">
+      <stack_type value="replace"/>
+      <duration value="1"/>
+      <effect_group>
+        <triggered_effect trigger="onSelfBuffStart" action="AddProgressionLevel" progression_name="craftingHarvestingTools" level="32"/>
+      </effect_group>
+    </buff>
+    <buff name="hst_add_craftingHarvestingTools_64" hidden="true" remove_on_death="false">
+      <stack_type value="replace"/>
+      <duration value="1"/>
+      <effect_group>
+        <triggered_effect trigger="onSelfBuffStart" action="AddProgressionLevel" progression_name="craftingHarvestingTools" level="64"/>
+      </effect_group>
+    </buff>
+    <!-- craftingRepairTools (max 50) -->
+    <buff name="hst_reset_craftingRepairTools" hidden="true" remove_on_death="false">
+      <stack_type value="replace"/>
+      <duration value="1"/>
+      <effect_group>
+        <triggered_effect trigger="onSelfBuffStart" action="SetProgressionLevel" progression_name="craftingRepairTools" level="0"/>
+      </effect_group>
+    </buff>
+    <buff name="hst_add_craftingRepairTools_1" hidden="true" remove_on_death="false">
+      <stack_type value="replace"/>
+      <duration value="1"/>
+      <effect_group>
+        <triggered_effect trigger="onSelfBuffStart" action="AddProgressionLevel" progression_name="craftingRepairTools" level="1"/>
+      </effect_group>
+    </buff>
+    <buff name="hst_add_craftingRepairTools_2" hidden="true" remove_on_death="false">
+      <stack_type value="replace"/>
+      <duration value="1"/>
+      <effect_group>
+        <triggered_effect trigger="onSelfBuffStart" action="AddProgressionLevel" progression_name="craftingRepairTools" level="2"/>
+      </effect_group>
+    </buff>
+    <buff name="hst_add_craftingRepairTools_4" hidden="true" remove_on_death="false">
+      <stack_type value="replace"/>
+      <duration value="1"/>
+      <effect_group>
+        <triggered_effect trigger="onSelfBuffStart" action="AddProgressionLevel" progression_name="craftingRepairTools" level="4"/>
+      </effect_group>
+    </buff>
+    <buff name="hst_add_craftingRepairTools_8" hidden="true" remove_on_death="false">
+      <stack_type value="replace"/>
+      <duration value="1"/>
+      <effect_group>
+        <triggered_effect trigger="onSelfBuffStart" action="AddProgressionLevel" progression_name="craftingRepairTools" level="8"/>
+      </effect_group>
+    </buff>
+    <buff name="hst_add_craftingRepairTools_16" hidden="true" remove_on_death="false">
+      <stack_type value="replace"/>
+      <duration value="1"/>
+      <effect_group>
+        <triggered_effect trigger="onSelfBuffStart" action="AddProgressionLevel" progression_name="craftingRepairTools" level="16"/>
+      </effect_group>
+    </buff>
+    <buff name="hst_add_craftingRepairTools_32" hidden="true" remove_on_death="false">
+      <stack_type value="replace"/>
+      <duration value="1"/>
+      <effect_group>
+        <triggered_effect trigger="onSelfBuffStart" action="AddProgressionLevel" progression_name="craftingRepairTools" level="32"/>
+      </effect_group>
+    </buff>
+    <!-- craftingSalvageTools (max 75) -->
+    <buff name="hst_reset_craftingSalvageTools" hidden="true" remove_on_death="false">
+      <stack_type value="replace"/>
+      <duration value="1"/>
+      <effect_group>
+        <triggered_effect trigger="onSelfBuffStart" action="SetProgressionLevel" progression_name="craftingSalvageTools" level="0"/>
+      </effect_group>
+    </buff>
+    <buff name="hst_add_craftingSalvageTools_1" hidden="true" remove_on_death="false">
+      <stack_type value="replace"/>
+      <duration value="1"/>
+      <effect_group>
+        <triggered_effect trigger="onSelfBuffStart" action="AddProgressionLevel" progression_name="craftingSalvageTools" level="1"/>
+      </effect_group>
+    </buff>
+    <buff name="hst_add_craftingSalvageTools_2" hidden="true" remove_on_death="false">
+      <stack_type value="replace"/>
+      <duration value="1"/>
+      <effect_group>
+        <triggered_effect trigger="onSelfBuffStart" action="AddProgressionLevel" progression_name="craftingSalvageTools" level="2"/>
+      </effect_group>
+    </buff>
+    <buff name="hst_add_craftingSalvageTools_4" hidden="true" remove_on_death="false">
+      <stack_type value="replace"/>
+      <duration value="1"/>
+      <effect_group>
+        <triggered_effect trigger="onSelfBuffStart" action="AddProgressionLevel" progression_name="craftingSalvageTools" level="4"/>
+      </effect_group>
+    </buff>
+    <buff name="hst_add_craftingSalvageTools_8" hidden="true" remove_on_death="false">
+      <stack_type value="replace"/>
+      <duration value="1"/>
+      <effect_group>
+        <triggered_effect trigger="onSelfBuffStart" action="AddProgressionLevel" progression_name="craftingSalvageTools" level="8"/>
+      </effect_group>
+    </buff>
+    <buff name="hst_add_craftingSalvageTools_16" hidden="true" remove_on_death="false">
+      <stack_type value="replace"/>
+      <duration value="1"/>
+      <effect_group>
+        <triggered_effect trigger="onSelfBuffStart" action="AddProgressionLevel" progression_name="craftingSalvageTools" level="16"/>
+      </effect_group>
+    </buff>
+    <buff name="hst_add_craftingSalvageTools_32" hidden="true" remove_on_death="false">
+      <stack_type value="replace"/>
+      <duration value="1"/>
+      <effect_group>
+        <triggered_effect trigger="onSelfBuffStart" action="AddProgressionLevel" progression_name="craftingSalvageTools" level="32"/>
+      </effect_group>
+    </buff>
+    <buff name="hst_add_craftingSalvageTools_64" hidden="true" remove_on_death="false">
+      <stack_type value="replace"/>
+      <duration value="1"/>
+      <effect_group>
+        <triggered_effect trigger="onSelfBuffStart" action="AddProgressionLevel" progression_name="craftingSalvageTools" level="64"/>
+      </effect_group>
+    </buff>
+    <!-- craftingKnuckles (max 75) -->
+    <buff name="hst_reset_craftingKnuckles" hidden="true" remove_on_death="false">
+      <stack_type value="replace"/>
+      <duration value="1"/>
+      <effect_group>
+        <triggered_effect trigger="onSelfBuffStart" action="SetProgressionLevel" progression_name="craftingKnuckles" level="0"/>
+      </effect_group>
+    </buff>
+    <buff name="hst_add_craftingKnuckles_1" hidden="true" remove_on_death="false">
+      <stack_type value="replace"/>
+      <duration value="1"/>
+      <effect_group>
+        <triggered_effect trigger="onSelfBuffStart" action="AddProgressionLevel" progression_name="craftingKnuckles" level="1"/>
+      </effect_group>
+    </buff>
+    <buff name="hst_add_craftingKnuckles_2" hidden="true" remove_on_death="false">
+      <stack_type value="replace"/>
+      <duration value="1"/>
+      <effect_group>
+        <triggered_effect trigger="onSelfBuffStart" action="AddProgressionLevel" progression_name="craftingKnuckles" level="2"/>
+      </effect_group>
+    </buff>
+    <buff name="hst_add_craftingKnuckles_4" hidden="true" remove_on_death="false">
+      <stack_type value="replace"/>
+      <duration value="1"/>
+      <effect_group>
+        <triggered_effect trigger="onSelfBuffStart" action="AddProgressionLevel" progression_name="craftingKnuckles" level="4"/>
+      </effect_group>
+    </buff>
+    <buff name="hst_add_craftingKnuckles_8" hidden="true" remove_on_death="false">
+      <stack_type value="replace"/>
+      <duration value="1"/>
+      <effect_group>
+        <triggered_effect trigger="onSelfBuffStart" action="AddProgressionLevel" progression_name="craftingKnuckles" level="8"/>
+      </effect_group>
+    </buff>
+    <buff name="hst_add_craftingKnuckles_16" hidden="true" remove_on_death="false">
+      <stack_type value="replace"/>
+      <duration value="1"/>
+      <effect_group>
+        <triggered_effect trigger="onSelfBuffStart" action="AddProgressionLevel" progression_name="craftingKnuckles" level="16"/>
+      </effect_group>
+    </buff>
+    <buff name="hst_add_craftingKnuckles_32" hidden="true" remove_on_death="false">
+      <stack_type value="replace"/>
+      <duration value="1"/>
+      <effect_group>
+        <triggered_effect trigger="onSelfBuffStart" action="AddProgressionLevel" progression_name="craftingKnuckles" level="32"/>
+      </effect_group>
+    </buff>
+    <buff name="hst_add_craftingKnuckles_64" hidden="true" remove_on_death="false">
+      <stack_type value="replace"/>
+      <duration value="1"/>
+      <effect_group>
+        <triggered_effect trigger="onSelfBuffStart" action="AddProgressionLevel" progression_name="craftingKnuckles" level="64"/>
+      </effect_group>
+    </buff>
+    <!-- craftingBlades (max 75) -->
+    <buff name="hst_reset_craftingBlades" hidden="true" remove_on_death="false">
+      <stack_type value="replace"/>
+      <duration value="1"/>
+      <effect_group>
+        <triggered_effect trigger="onSelfBuffStart" action="SetProgressionLevel" progression_name="craftingBlades" level="0"/>
+      </effect_group>
+    </buff>
+    <buff name="hst_add_craftingBlades_1" hidden="true" remove_on_death="false">
+      <stack_type value="replace"/>
+      <duration value="1"/>
+      <effect_group>
+        <triggered_effect trigger="onSelfBuffStart" action="AddProgressionLevel" progression_name="craftingBlades" level="1"/>
+      </effect_group>
+    </buff>
+    <buff name="hst_add_craftingBlades_2" hidden="true" remove_on_death="false">
+      <stack_type value="replace"/>
+      <duration value="1"/>
+      <effect_group>
+        <triggered_effect trigger="onSelfBuffStart" action="AddProgressionLevel" progression_name="craftingBlades" level="2"/>
+      </effect_group>
+    </buff>
+    <buff name="hst_add_craftingBlades_4" hidden="true" remove_on_death="false">
+      <stack_type value="replace"/>
+      <duration value="1"/>
+      <effect_group>
+        <triggered_effect trigger="onSelfBuffStart" action="AddProgressionLevel" progression_name="craftingBlades" level="4"/>
+      </effect_group>
+    </buff>
+    <buff name="hst_add_craftingBlades_8" hidden="true" remove_on_death="false">
+      <stack_type value="replace"/>
+      <duration value="1"/>
+      <effect_group>
+        <triggered_effect trigger="onSelfBuffStart" action="AddProgressionLevel" progression_name="craftingBlades" level="8"/>
+      </effect_group>
+    </buff>
+    <buff name="hst_add_craftingBlades_16" hidden="true" remove_on_death="false">
+      <stack_type value="replace"/>
+      <duration value="1"/>
+      <effect_group>
+        <triggered_effect trigger="onSelfBuffStart" action="AddProgressionLevel" progression_name="craftingBlades" level="16"/>
+      </effect_group>
+    </buff>
+    <buff name="hst_add_craftingBlades_32" hidden="true" remove_on_death="false">
+      <stack_type value="replace"/>
+      <duration value="1"/>
+      <effect_group>
+        <triggered_effect trigger="onSelfBuffStart" action="AddProgressionLevel" progression_name="craftingBlades" level="32"/>
+      </effect_group>
+    </buff>
+    <buff name="hst_add_craftingBlades_64" hidden="true" remove_on_death="false">
+      <stack_type value="replace"/>
+      <duration value="1"/>
+      <effect_group>
+        <triggered_effect trigger="onSelfBuffStart" action="AddProgressionLevel" progression_name="craftingBlades" level="64"/>
+      </effect_group>
+    </buff>
+    <!-- craftingClubs (max 75) -->
+    <buff name="hst_reset_craftingClubs" hidden="true" remove_on_death="false">
+      <stack_type value="replace"/>
+      <duration value="1"/>
+      <effect_group>
+        <triggered_effect trigger="onSelfBuffStart" action="SetProgressionLevel" progression_name="craftingClubs" level="0"/>
+      </effect_group>
+    </buff>
+    <buff name="hst_add_craftingClubs_1" hidden="true" remove_on_death="false">
+      <stack_type value="replace"/>
+      <duration value="1"/>
+      <effect_group>
+        <triggered_effect trigger="onSelfBuffStart" action="AddProgressionLevel" progression_name="craftingClubs" level="1"/>
+      </effect_group>
+    </buff>
+    <buff name="hst_add_craftingClubs_2" hidden="true" remove_on_death="false">
+      <stack_type value="replace"/>
+      <duration value="1"/>
+      <effect_group>
+        <triggered_effect trigger="onSelfBuffStart" action="AddProgressionLevel" progression_name="craftingClubs" level="2"/>
+      </effect_group>
+    </buff>
+    <buff name="hst_add_craftingClubs_4" hidden="true" remove_on_death="false">
+      <stack_type value="replace"/>
+      <duration value="1"/>
+      <effect_group>
+        <triggered_effect trigger="onSelfBuffStart" action="AddProgressionLevel" progression_name="craftingClubs" level="4"/>
+      </effect_group>
+    </buff>
+    <buff name="hst_add_craftingClubs_8" hidden="true" remove_on_death="false">
+      <stack_type value="replace"/>
+      <duration value="1"/>
+      <effect_group>
+        <triggered_effect trigger="onSelfBuffStart" action="AddProgressionLevel" progression_name="craftingClubs" level="8"/>
+      </effect_group>
+    </buff>
+    <buff name="hst_add_craftingClubs_16" hidden="true" remove_on_death="false">
+      <stack_type value="replace"/>
+      <duration value="1"/>
+      <effect_group>
+        <triggered_effect trigger="onSelfBuffStart" action="AddProgressionLevel" progression_name="craftingClubs" level="16"/>
+      </effect_group>
+    </buff>
+    <buff name="hst_add_craftingClubs_32" hidden="true" remove_on_death="false">
+      <stack_type value="replace"/>
+      <duration value="1"/>
+      <effect_group>
+        <triggered_effect trigger="onSelfBuffStart" action="AddProgressionLevel" progression_name="craftingClubs" level="32"/>
+      </effect_group>
+    </buff>
+    <buff name="hst_add_craftingClubs_64" hidden="true" remove_on_death="false">
+      <stack_type value="replace"/>
+      <duration value="1"/>
+      <effect_group>
+        <triggered_effect trigger="onSelfBuffStart" action="AddProgressionLevel" progression_name="craftingClubs" level="64"/>
+      </effect_group>
+    </buff>
+    <!-- craftingSledgehammers (max 75) -->
+    <buff name="hst_reset_craftingSledgehammers" hidden="true" remove_on_death="false">
+      <stack_type value="replace"/>
+      <duration value="1"/>
+      <effect_group>
+        <triggered_effect trigger="onSelfBuffStart" action="SetProgressionLevel" progression_name="craftingSledgehammers" level="0"/>
+      </effect_group>
+    </buff>
+    <buff name="hst_add_craftingSledgehammers_1" hidden="true" remove_on_death="false">
+      <stack_type value="replace"/>
+      <duration value="1"/>
+      <effect_group>
+        <triggered_effect trigger="onSelfBuffStart" action="AddProgressionLevel" progression_name="craftingSledgehammers" level="1"/>
+      </effect_group>
+    </buff>
+    <buff name="hst_add_craftingSledgehammers_2" hidden="true" remove_on_death="false">
+      <stack_type value="replace"/>
+      <duration value="1"/>
+      <effect_group>
+        <triggered_effect trigger="onSelfBuffStart" action="AddProgressionLevel" progression_name="craftingSledgehammers" level="2"/>
+      </effect_group>
+    </buff>
+    <buff name="hst_add_craftingSledgehammers_4" hidden="true" remove_on_death="false">
+      <stack_type value="replace"/>
+      <duration value="1"/>
+      <effect_group>
+        <triggered_effect trigger="onSelfBuffStart" action="AddProgressionLevel" progression_name="craftingSledgehammers" level="4"/>
+      </effect_group>
+    </buff>
+    <buff name="hst_add_craftingSledgehammers_8" hidden="true" remove_on_death="false">
+      <stack_type value="replace"/>
+      <duration value="1"/>
+      <effect_group>
+        <triggered_effect trigger="onSelfBuffStart" action="AddProgressionLevel" progression_name="craftingSledgehammers" level="8"/>
+      </effect_group>
+    </buff>
+    <buff name="hst_add_craftingSledgehammers_16" hidden="true" remove_on_death="false">
+      <stack_type value="replace"/>
+      <duration value="1"/>
+      <effect_group>
+        <triggered_effect trigger="onSelfBuffStart" action="AddProgressionLevel" progression_name="craftingSledgehammers" level="16"/>
+      </effect_group>
+    </buff>
+    <buff name="hst_add_craftingSledgehammers_32" hidden="true" remove_on_death="false">
+      <stack_type value="replace"/>
+      <duration value="1"/>
+      <effect_group>
+        <triggered_effect trigger="onSelfBuffStart" action="AddProgressionLevel" progression_name="craftingSledgehammers" level="32"/>
+      </effect_group>
+    </buff>
+    <buff name="hst_add_craftingSledgehammers_64" hidden="true" remove_on_death="false">
+      <stack_type value="replace"/>
+      <duration value="1"/>
+      <effect_group>
+        <triggered_effect trigger="onSelfBuffStart" action="AddProgressionLevel" progression_name="craftingSledgehammers" level="64"/>
+      </effect_group>
+    </buff>
+    <!-- craftingBows (max 75) -->
+    <buff name="hst_reset_craftingBows" hidden="true" remove_on_death="false">
+      <stack_type value="replace"/>
+      <duration value="1"/>
+      <effect_group>
+        <triggered_effect trigger="onSelfBuffStart" action="SetProgressionLevel" progression_name="craftingBows" level="0"/>
+      </effect_group>
+    </buff>
+    <buff name="hst_add_craftingBows_1" hidden="true" remove_on_death="false">
+      <stack_type value="replace"/>
+      <duration value="1"/>
+      <effect_group>
+        <triggered_effect trigger="onSelfBuffStart" action="AddProgressionLevel" progression_name="craftingBows" level="1"/>
+      </effect_group>
+    </buff>
+    <buff name="hst_add_craftingBows_2" hidden="true" remove_on_death="false">
+      <stack_type value="replace"/>
+      <duration value="1"/>
+      <effect_group>
+        <triggered_effect trigger="onSelfBuffStart" action="AddProgressionLevel" progression_name="craftingBows" level="2"/>
+      </effect_group>
+    </buff>
+    <buff name="hst_add_craftingBows_4" hidden="true" remove_on_death="false">
+      <stack_type value="replace"/>
+      <duration value="1"/>
+      <effect_group>
+        <triggered_effect trigger="onSelfBuffStart" action="AddProgressionLevel" progression_name="craftingBows" level="4"/>
+      </effect_group>
+    </buff>
+    <buff name="hst_add_craftingBows_8" hidden="true" remove_on_death="false">
+      <stack_type value="replace"/>
+      <duration value="1"/>
+      <effect_group>
+        <triggered_effect trigger="onSelfBuffStart" action="AddProgressionLevel" progression_name="craftingBows" level="8"/>
+      </effect_group>
+    </buff>
+    <buff name="hst_add_craftingBows_16" hidden="true" remove_on_death="false">
+      <stack_type value="replace"/>
+      <duration value="1"/>
+      <effect_group>
+        <triggered_effect trigger="onSelfBuffStart" action="AddProgressionLevel" progression_name="craftingBows" level="16"/>
+      </effect_group>
+    </buff>
+    <buff name="hst_add_craftingBows_32" hidden="true" remove_on_death="false">
+      <stack_type value="replace"/>
+      <duration value="1"/>
+      <effect_group>
+        <triggered_effect trigger="onSelfBuffStart" action="AddProgressionLevel" progression_name="craftingBows" level="32"/>
+      </effect_group>
+    </buff>
+    <buff name="hst_add_craftingBows_64" hidden="true" remove_on_death="false">
+      <stack_type value="replace"/>
+      <duration value="1"/>
+      <effect_group>
+        <triggered_effect trigger="onSelfBuffStart" action="AddProgressionLevel" progression_name="craftingBows" level="64"/>
+      </effect_group>
+    </buff>
+    <!-- craftingSpears (max 75) -->
+    <buff name="hst_reset_craftingSpears" hidden="true" remove_on_death="false">
+      <stack_type value="replace"/>
+      <duration value="1"/>
+      <effect_group>
+        <triggered_effect trigger="onSelfBuffStart" action="SetProgressionLevel" progression_name="craftingSpears" level="0"/>
+      </effect_group>
+    </buff>
+    <buff name="hst_add_craftingSpears_1" hidden="true" remove_on_death="false">
+      <stack_type value="replace"/>
+      <duration value="1"/>
+      <effect_group>
+        <triggered_effect trigger="onSelfBuffStart" action="AddProgressionLevel" progression_name="craftingSpears" level="1"/>
+      </effect_group>
+    </buff>
+    <buff name="hst_add_craftingSpears_2" hidden="true" remove_on_death="false">
+      <stack_type value="replace"/>
+      <duration value="1"/>
+      <effect_group>
+        <triggered_effect trigger="onSelfBuffStart" action="AddProgressionLevel" progression_name="craftingSpears" level="2"/>
+      </effect_group>
+    </buff>
+    <buff name="hst_add_craftingSpears_4" hidden="true" remove_on_death="false">
+      <stack_type value="replace"/>
+      <duration value="1"/>
+      <effect_group>
+        <triggered_effect trigger="onSelfBuffStart" action="AddProgressionLevel" progression_name="craftingSpears" level="4"/>
+      </effect_group>
+    </buff>
+    <buff name="hst_add_craftingSpears_8" hidden="true" remove_on_death="false">
+      <stack_type value="replace"/>
+      <duration value="1"/>
+      <effect_group>
+        <triggered_effect trigger="onSelfBuffStart" action="AddProgressionLevel" progression_name="craftingSpears" level="8"/>
+      </effect_group>
+    </buff>
+    <buff name="hst_add_craftingSpears_16" hidden="true" remove_on_death="false">
+      <stack_type value="replace"/>
+      <duration value="1"/>
+      <effect_group>
+        <triggered_effect trigger="onSelfBuffStart" action="AddProgressionLevel" progression_name="craftingSpears" level="16"/>
+      </effect_group>
+    </buff>
+    <buff name="hst_add_craftingSpears_32" hidden="true" remove_on_death="false">
+      <stack_type value="replace"/>
+      <duration value="1"/>
+      <effect_group>
+        <triggered_effect trigger="onSelfBuffStart" action="AddProgressionLevel" progression_name="craftingSpears" level="32"/>
+      </effect_group>
+    </buff>
+    <buff name="hst_add_craftingSpears_64" hidden="true" remove_on_death="false">
+      <stack_type value="replace"/>
+      <duration value="1"/>
+      <effect_group>
+        <triggered_effect trigger="onSelfBuffStart" action="AddProgressionLevel" progression_name="craftingSpears" level="64"/>
+      </effect_group>
+    </buff>
+    <!-- craftingHandguns (max 100) -->
+    <buff name="hst_reset_craftingHandguns" hidden="true" remove_on_death="false">
+      <stack_type value="replace"/>
+      <duration value="1"/>
+      <effect_group>
+        <triggered_effect trigger="onSelfBuffStart" action="SetProgressionLevel" progression_name="craftingHandguns" level="0"/>
+      </effect_group>
+    </buff>
+    <buff name="hst_add_craftingHandguns_1" hidden="true" remove_on_death="false">
+      <stack_type value="replace"/>
+      <duration value="1"/>
+      <effect_group>
+        <triggered_effect trigger="onSelfBuffStart" action="AddProgressionLevel" progression_name="craftingHandguns" level="1"/>
+      </effect_group>
+    </buff>
+    <buff name="hst_add_craftingHandguns_2" hidden="true" remove_on_death="false">
+      <stack_type value="replace"/>
+      <duration value="1"/>
+      <effect_group>
+        <triggered_effect trigger="onSelfBuffStart" action="AddProgressionLevel" progression_name="craftingHandguns" level="2"/>
+      </effect_group>
+    </buff>
+    <buff name="hst_add_craftingHandguns_4" hidden="true" remove_on_death="false">
+      <stack_type value="replace"/>
+      <duration value="1"/>
+      <effect_group>
+        <triggered_effect trigger="onSelfBuffStart" action="AddProgressionLevel" progression_name="craftingHandguns" level="4"/>
+      </effect_group>
+    </buff>
+    <buff name="hst_add_craftingHandguns_8" hidden="true" remove_on_death="false">
+      <stack_type value="replace"/>
+      <duration value="1"/>
+      <effect_group>
+        <triggered_effect trigger="onSelfBuffStart" action="AddProgressionLevel" progression_name="craftingHandguns" level="8"/>
+      </effect_group>
+    </buff>
+    <buff name="hst_add_craftingHandguns_16" hidden="true" remove_on_death="false">
+      <stack_type value="replace"/>
+      <duration value="1"/>
+      <effect_group>
+        <triggered_effect trigger="onSelfBuffStart" action="AddProgressionLevel" progression_name="craftingHandguns" level="16"/>
+      </effect_group>
+    </buff>
+    <buff name="hst_add_craftingHandguns_32" hidden="true" remove_on_death="false">
+      <stack_type value="replace"/>
+      <duration value="1"/>
+      <effect_group>
+        <triggered_effect trigger="onSelfBuffStart" action="AddProgressionLevel" progression_name="craftingHandguns" level="32"/>
+      </effect_group>
+    </buff>
+    <buff name="hst_add_craftingHandguns_64" hidden="true" remove_on_death="false">
+      <stack_type value="replace"/>
+      <duration value="1"/>
+      <effect_group>
+        <triggered_effect trigger="onSelfBuffStart" action="AddProgressionLevel" progression_name="craftingHandguns" level="64"/>
+      </effect_group>
+    </buff>
+    <!-- craftingShotguns (max 100) -->
+    <buff name="hst_reset_craftingShotguns" hidden="true" remove_on_death="false">
+      <stack_type value="replace"/>
+      <duration value="1"/>
+      <effect_group>
+        <triggered_effect trigger="onSelfBuffStart" action="SetProgressionLevel" progression_name="craftingShotguns" level="0"/>
+      </effect_group>
+    </buff>
+    <buff name="hst_add_craftingShotguns_1" hidden="true" remove_on_death="false">
+      <stack_type value="replace"/>
+      <duration value="1"/>
+      <effect_group>
+        <triggered_effect trigger="onSelfBuffStart" action="AddProgressionLevel" progression_name="craftingShotguns" level="1"/>
+      </effect_group>
+    </buff>
+    <buff name="hst_add_craftingShotguns_2" hidden="true" remove_on_death="false">
+      <stack_type value="replace"/>
+      <duration value="1"/>
+      <effect_group>
+        <triggered_effect trigger="onSelfBuffStart" action="AddProgressionLevel" progression_name="craftingShotguns" level="2"/>
+      </effect_group>
+    </buff>
+    <buff name="hst_add_craftingShotguns_4" hidden="true" remove_on_death="false">
+      <stack_type value="replace"/>
+      <duration value="1"/>
+      <effect_group>
+        <triggered_effect trigger="onSelfBuffStart" action="AddProgressionLevel" progression_name="craftingShotguns" level="4"/>
+      </effect_group>
+    </buff>
+    <buff name="hst_add_craftingShotguns_8" hidden="true" remove_on_death="false">
+      <stack_type value="replace"/>
+      <duration value="1"/>
+      <effect_group>
+        <triggered_effect trigger="onSelfBuffStart" action="AddProgressionLevel" progression_name="craftingShotguns" level="8"/>
+      </effect_group>
+    </buff>
+    <buff name="hst_add_craftingShotguns_16" hidden="true" remove_on_death="false">
+      <stack_type value="replace"/>
+      <duration value="1"/>
+      <effect_group>
+        <triggered_effect trigger="onSelfBuffStart" action="AddProgressionLevel" progression_name="craftingShotguns" level="16"/>
+      </effect_group>
+    </buff>
+    <buff name="hst_add_craftingShotguns_32" hidden="true" remove_on_death="false">
+      <stack_type value="replace"/>
+      <duration value="1"/>
+      <effect_group>
+        <triggered_effect trigger="onSelfBuffStart" action="AddProgressionLevel" progression_name="craftingShotguns" level="32"/>
+      </effect_group>
+    </buff>
+    <buff name="hst_add_craftingShotguns_64" hidden="true" remove_on_death="false">
+      <stack_type value="replace"/>
+      <duration value="1"/>
+      <effect_group>
+        <triggered_effect trigger="onSelfBuffStart" action="AddProgressionLevel" progression_name="craftingShotguns" level="64"/>
+      </effect_group>
+    </buff>
+    <!-- craftingRifles (max 100) -->
+    <buff name="hst_reset_craftingRifles" hidden="true" remove_on_death="false">
+      <stack_type value="replace"/>
+      <duration value="1"/>
+      <effect_group>
+        <triggered_effect trigger="onSelfBuffStart" action="SetProgressionLevel" progression_name="craftingRifles" level="0"/>
+      </effect_group>
+    </buff>
+    <buff name="hst_add_craftingRifles_1" hidden="true" remove_on_death="false">
+      <stack_type value="replace"/>
+      <duration value="1"/>
+      <effect_group>
+        <triggered_effect trigger="onSelfBuffStart" action="AddProgressionLevel" progression_name="craftingRifles" level="1"/>
+      </effect_group>
+    </buff>
+    <buff name="hst_add_craftingRifles_2" hidden="true" remove_on_death="false">
+      <stack_type value="replace"/>
+      <duration value="1"/>
+      <effect_group>
+        <triggered_effect trigger="onSelfBuffStart" action="AddProgressionLevel" progression_name="craftingRifles" level="2"/>
+      </effect_group>
+    </buff>
+    <buff name="hst_add_craftingRifles_4" hidden="true" remove_on_death="false">
+      <stack_type value="replace"/>
+      <duration value="1"/>
+      <effect_group>
+        <triggered_effect trigger="onSelfBuffStart" action="AddProgressionLevel" progression_name="craftingRifles" level="4"/>
+      </effect_group>
+    </buff>
+    <buff name="hst_add_craftingRifles_8" hidden="true" remove_on_death="false">
+      <stack_type value="replace"/>
+      <duration value="1"/>
+      <effect_group>
+        <triggered_effect trigger="onSelfBuffStart" action="AddProgressionLevel" progression_name="craftingRifles" level="8"/>
+      </effect_group>
+    </buff>
+    <buff name="hst_add_craftingRifles_16" hidden="true" remove_on_death="false">
+      <stack_type value="replace"/>
+      <duration value="1"/>
+      <effect_group>
+        <triggered_effect trigger="onSelfBuffStart" action="AddProgressionLevel" progression_name="craftingRifles" level="16"/>
+      </effect_group>
+    </buff>
+    <buff name="hst_add_craftingRifles_32" hidden="true" remove_on_death="false">
+      <stack_type value="replace"/>
+      <duration value="1"/>
+      <effect_group>
+        <triggered_effect trigger="onSelfBuffStart" action="AddProgressionLevel" progression_name="craftingRifles" level="32"/>
+      </effect_group>
+    </buff>
+    <buff name="hst_add_craftingRifles_64" hidden="true" remove_on_death="false">
+      <stack_type value="replace"/>
+      <duration value="1"/>
+      <effect_group>
+        <triggered_effect trigger="onSelfBuffStart" action="AddProgressionLevel" progression_name="craftingRifles" level="64"/>
+      </effect_group>
+    </buff>
+    <!-- craftingMachineGuns (max 100) -->
+    <buff name="hst_reset_craftingMachineGuns" hidden="true" remove_on_death="false">
+      <stack_type value="replace"/>
+      <duration value="1"/>
+      <effect_group>
+        <triggered_effect trigger="onSelfBuffStart" action="SetProgressionLevel" progression_name="craftingMachineGuns" level="0"/>
+      </effect_group>
+    </buff>
+    <buff name="hst_add_craftingMachineGuns_1" hidden="true" remove_on_death="false">
+      <stack_type value="replace"/>
+      <duration value="1"/>
+      <effect_group>
+        <triggered_effect trigger="onSelfBuffStart" action="AddProgressionLevel" progression_name="craftingMachineGuns" level="1"/>
+      </effect_group>
+    </buff>
+    <buff name="hst_add_craftingMachineGuns_2" hidden="true" remove_on_death="false">
+      <stack_type value="replace"/>
+      <duration value="1"/>
+      <effect_group>
+        <triggered_effect trigger="onSelfBuffStart" action="AddProgressionLevel" progression_name="craftingMachineGuns" level="2"/>
+      </effect_group>
+    </buff>
+    <buff name="hst_add_craftingMachineGuns_4" hidden="true" remove_on_death="false">
+      <stack_type value="replace"/>
+      <duration value="1"/>
+      <effect_group>
+        <triggered_effect trigger="onSelfBuffStart" action="AddProgressionLevel" progression_name="craftingMachineGuns" level="4"/>
+      </effect_group>
+    </buff>
+    <buff name="hst_add_craftingMachineGuns_8" hidden="true" remove_on_death="false">
+      <stack_type value="replace"/>
+      <duration value="1"/>
+      <effect_group>
+        <triggered_effect trigger="onSelfBuffStart" action="AddProgressionLevel" progression_name="craftingMachineGuns" level="8"/>
+      </effect_group>
+    </buff>
+    <buff name="hst_add_craftingMachineGuns_16" hidden="true" remove_on_death="false">
+      <stack_type value="replace"/>
+      <duration value="1"/>
+      <effect_group>
+        <triggered_effect trigger="onSelfBuffStart" action="AddProgressionLevel" progression_name="craftingMachineGuns" level="16"/>
+      </effect_group>
+    </buff>
+    <buff name="hst_add_craftingMachineGuns_32" hidden="true" remove_on_death="false">
+      <stack_type value="replace"/>
+      <duration value="1"/>
+      <effect_group>
+        <triggered_effect trigger="onSelfBuffStart" action="AddProgressionLevel" progression_name="craftingMachineGuns" level="32"/>
+      </effect_group>
+    </buff>
+    <buff name="hst_add_craftingMachineGuns_64" hidden="true" remove_on_death="false">
+      <stack_type value="replace"/>
+      <duration value="1"/>
+      <effect_group>
+        <triggered_effect trigger="onSelfBuffStart" action="AddProgressionLevel" progression_name="craftingMachineGuns" level="64"/>
+      </effect_group>
+    </buff>
+    <!-- craftingExplosives (max 100) -->
+    <buff name="hst_reset_craftingExplosives" hidden="true" remove_on_death="false">
+      <stack_type value="replace"/>
+      <duration value="1"/>
+      <effect_group>
+        <triggered_effect trigger="onSelfBuffStart" action="SetProgressionLevel" progression_name="craftingExplosives" level="0"/>
+      </effect_group>
+    </buff>
+    <buff name="hst_add_craftingExplosives_1" hidden="true" remove_on_death="false">
+      <stack_type value="replace"/>
+      <duration value="1"/>
+      <effect_group>
+        <triggered_effect trigger="onSelfBuffStart" action="AddProgressionLevel" progression_name="craftingExplosives" level="1"/>
+      </effect_group>
+    </buff>
+    <buff name="hst_add_craftingExplosives_2" hidden="true" remove_on_death="false">
+      <stack_type value="replace"/>
+      <duration value="1"/>
+      <effect_group>
+        <triggered_effect trigger="onSelfBuffStart" action="AddProgressionLevel" progression_name="craftingExplosives" level="2"/>
+      </effect_group>
+    </buff>
+    <buff name="hst_add_craftingExplosives_4" hidden="true" remove_on_death="false">
+      <stack_type value="replace"/>
+      <duration value="1"/>
+      <effect_group>
+        <triggered_effect trigger="onSelfBuffStart" action="AddProgressionLevel" progression_name="craftingExplosives" level="4"/>
+      </effect_group>
+    </buff>
+    <buff name="hst_add_craftingExplosives_8" hidden="true" remove_on_death="false">
+      <stack_type value="replace"/>
+      <duration value="1"/>
+      <effect_group>
+        <triggered_effect trigger="onSelfBuffStart" action="AddProgressionLevel" progression_name="craftingExplosives" level="8"/>
+      </effect_group>
+    </buff>
+    <buff name="hst_add_craftingExplosives_16" hidden="true" remove_on_death="false">
+      <stack_type value="replace"/>
+      <duration value="1"/>
+      <effect_group>
+        <triggered_effect trigger="onSelfBuffStart" action="AddProgressionLevel" progression_name="craftingExplosives" level="16"/>
+      </effect_group>
+    </buff>
+    <buff name="hst_add_craftingExplosives_32" hidden="true" remove_on_death="false">
+      <stack_type value="replace"/>
+      <duration value="1"/>
+      <effect_group>
+        <triggered_effect trigger="onSelfBuffStart" action="AddProgressionLevel" progression_name="craftingExplosives" level="32"/>
+      </effect_group>
+    </buff>
+    <buff name="hst_add_craftingExplosives_64" hidden="true" remove_on_death="false">
+      <stack_type value="replace"/>
+      <duration value="1"/>
+      <effect_group>
+        <triggered_effect trigger="onSelfBuffStart" action="AddProgressionLevel" progression_name="craftingExplosives" level="64"/>
+      </effect_group>
+    </buff>
+    <!-- craftingRobotics (max 100) -->
+    <buff name="hst_reset_craftingRobotics" hidden="true" remove_on_death="false">
+      <stack_type value="replace"/>
+      <duration value="1"/>
+      <effect_group>
+        <triggered_effect trigger="onSelfBuffStart" action="SetProgressionLevel" progression_name="craftingRobotics" level="0"/>
+      </effect_group>
+    </buff>
+    <buff name="hst_add_craftingRobotics_1" hidden="true" remove_on_death="false">
+      <stack_type value="replace"/>
+      <duration value="1"/>
+      <effect_group>
+        <triggered_effect trigger="onSelfBuffStart" action="AddProgressionLevel" progression_name="craftingRobotics" level="1"/>
+      </effect_group>
+    </buff>
+    <buff name="hst_add_craftingRobotics_2" hidden="true" remove_on_death="false">
+      <stack_type value="replace"/>
+      <duration value="1"/>
+      <effect_group>
+        <triggered_effect trigger="onSelfBuffStart" action="AddProgressionLevel" progression_name="craftingRobotics" level="2"/>
+      </effect_group>
+    </buff>
+    <buff name="hst_add_craftingRobotics_4" hidden="true" remove_on_death="false">
+      <stack_type value="replace"/>
+      <duration value="1"/>
+      <effect_group>
+        <triggered_effect trigger="onSelfBuffStart" action="AddProgressionLevel" progression_name="craftingRobotics" level="4"/>
+      </effect_group>
+    </buff>
+    <buff name="hst_add_craftingRobotics_8" hidden="true" remove_on_death="false">
+      <stack_type value="replace"/>
+      <duration value="1"/>
+      <effect_group>
+        <triggered_effect trigger="onSelfBuffStart" action="AddProgressionLevel" progression_name="craftingRobotics" level="8"/>
+      </effect_group>
+    </buff>
+    <buff name="hst_add_craftingRobotics_16" hidden="true" remove_on_death="false">
+      <stack_type value="replace"/>
+      <duration value="1"/>
+      <effect_group>
+        <triggered_effect trigger="onSelfBuffStart" action="AddProgressionLevel" progression_name="craftingRobotics" level="16"/>
+      </effect_group>
+    </buff>
+    <buff name="hst_add_craftingRobotics_32" hidden="true" remove_on_death="false">
+      <stack_type value="replace"/>
+      <duration value="1"/>
+      <effect_group>
+        <triggered_effect trigger="onSelfBuffStart" action="AddProgressionLevel" progression_name="craftingRobotics" level="32"/>
+      </effect_group>
+    </buff>
+    <buff name="hst_add_craftingRobotics_64" hidden="true" remove_on_death="false">
+      <stack_type value="replace"/>
+      <duration value="1"/>
+      <effect_group>
+        <triggered_effect trigger="onSelfBuffStart" action="AddProgressionLevel" progression_name="craftingRobotics" level="64"/>
+      </effect_group>
+    </buff>
+    <!-- craftingArmor (max 100) -->
+    <buff name="hst_reset_craftingArmor" hidden="true" remove_on_death="false">
+      <stack_type value="replace"/>
+      <duration value="1"/>
+      <effect_group>
+        <triggered_effect trigger="onSelfBuffStart" action="SetProgressionLevel" progression_name="craftingArmor" level="0"/>
+      </effect_group>
+    </buff>
+    <buff name="hst_add_craftingArmor_1" hidden="true" remove_on_death="false">
+      <stack_type value="replace"/>
+      <duration value="1"/>
+      <effect_group>
+        <triggered_effect trigger="onSelfBuffStart" action="AddProgressionLevel" progression_name="craftingArmor" level="1"/>
+      </effect_group>
+    </buff>
+    <buff name="hst_add_craftingArmor_2" hidden="true" remove_on_death="false">
+      <stack_type value="replace"/>
+      <duration value="1"/>
+      <effect_group>
+        <triggered_effect trigger="onSelfBuffStart" action="AddProgressionLevel" progression_name="craftingArmor" level="2"/>
+      </effect_group>
+    </buff>
+    <buff name="hst_add_craftingArmor_4" hidden="true" remove_on_death="false">
+      <stack_type value="replace"/>
+      <duration value="1"/>
+      <effect_group>
+        <triggered_effect trigger="onSelfBuffStart" action="AddProgressionLevel" progression_name="craftingArmor" level="4"/>
+      </effect_group>
+    </buff>
+    <buff name="hst_add_craftingArmor_8" hidden="true" remove_on_death="false">
+      <stack_type value="replace"/>
+      <duration value="1"/>
+      <effect_group>
+        <triggered_effect trigger="onSelfBuffStart" action="AddProgressionLevel" progression_name="craftingArmor" level="8"/>
+      </effect_group>
+    </buff>
+    <buff name="hst_add_craftingArmor_16" hidden="true" remove_on_death="false">
+      <stack_type value="replace"/>
+      <duration value="1"/>
+      <effect_group>
+        <triggered_effect trigger="onSelfBuffStart" action="AddProgressionLevel" progression_name="craftingArmor" level="16"/>
+      </effect_group>
+    </buff>
+    <buff name="hst_add_craftingArmor_32" hidden="true" remove_on_death="false">
+      <stack_type value="replace"/>
+      <duration value="1"/>
+      <effect_group>
+        <triggered_effect trigger="onSelfBuffStart" action="AddProgressionLevel" progression_name="craftingArmor" level="32"/>
+      </effect_group>
+    </buff>
+    <buff name="hst_add_craftingArmor_64" hidden="true" remove_on_death="false">
+      <stack_type value="replace"/>
+      <duration value="1"/>
+      <effect_group>
+        <triggered_effect trigger="onSelfBuffStart" action="AddProgressionLevel" progression_name="craftingArmor" level="64"/>
+      </effect_group>
+    </buff>
+    <!-- craftingBackpack (max 100) -->
+    <buff name="hst_reset_craftingBackpack" hidden="true" remove_on_death="false">
+      <stack_type value="replace"/>
+      <duration value="1"/>
+      <effect_group>
+        <triggered_effect trigger="onSelfBuffStart" action="SetProgressionLevel" progression_name="craftingBackpack" level="0"/>
+      </effect_group>
+    </buff>
+    <buff name="hst_add_craftingBackpack_1" hidden="true" remove_on_death="false">
+      <stack_type value="replace"/>
+      <duration value="1"/>
+      <effect_group>
+        <triggered_effect trigger="onSelfBuffStart" action="AddProgressionLevel" progression_name="craftingBackpack" level="1"/>
+      </effect_group>
+    </buff>
+    <buff name="hst_add_craftingBackpack_2" hidden="true" remove_on_death="false">
+      <stack_type value="replace"/>
+      <duration value="1"/>
+      <effect_group>
+        <triggered_effect trigger="onSelfBuffStart" action="AddProgressionLevel" progression_name="craftingBackpack" level="2"/>
+      </effect_group>
+    </buff>
+    <buff name="hst_add_craftingBackpack_4" hidden="true" remove_on_death="false">
+      <stack_type value="replace"/>
+      <duration value="1"/>
+      <effect_group>
+        <triggered_effect trigger="onSelfBuffStart" action="AddProgressionLevel" progression_name="craftingBackpack" level="4"/>
+      </effect_group>
+    </buff>
+    <buff name="hst_add_craftingBackpack_8" hidden="true" remove_on_death="false">
+      <stack_type value="replace"/>
+      <duration value="1"/>
+      <effect_group>
+        <triggered_effect trigger="onSelfBuffStart" action="AddProgressionLevel" progression_name="craftingBackpack" level="8"/>
+      </effect_group>
+    </buff>
+    <buff name="hst_add_craftingBackpack_16" hidden="true" remove_on_death="false">
+      <stack_type value="replace"/>
+      <duration value="1"/>
+      <effect_group>
+        <triggered_effect trigger="onSelfBuffStart" action="AddProgressionLevel" progression_name="craftingBackpack" level="16"/>
+      </effect_group>
+    </buff>
+    <buff name="hst_add_craftingBackpack_32" hidden="true" remove_on_death="false">
+      <stack_type value="replace"/>
+      <duration value="1"/>
+      <effect_group>
+        <triggered_effect trigger="onSelfBuffStart" action="AddProgressionLevel" progression_name="craftingBackpack" level="32"/>
+      </effect_group>
+    </buff>
+    <buff name="hst_add_craftingBackpack_64" hidden="true" remove_on_death="false">
+      <stack_type value="replace"/>
+      <duration value="1"/>
+      <effect_group>
+        <triggered_effect trigger="onSelfBuffStart" action="AddProgressionLevel" progression_name="craftingBackpack" level="64"/>
+      </effect_group>
+    </buff>
+    <!-- craftingMedical (max 75) -->
+    <buff name="hst_reset_craftingMedical" hidden="true" remove_on_death="false">
+      <stack_type value="replace"/>
+      <duration value="1"/>
+      <effect_group>
+        <triggered_effect trigger="onSelfBuffStart" action="SetProgressionLevel" progression_name="craftingMedical" level="0"/>
+      </effect_group>
+    </buff>
+    <buff name="hst_add_craftingMedical_1" hidden="true" remove_on_death="false">
+      <stack_type value="replace"/>
+      <duration value="1"/>
+      <effect_group>
+        <triggered_effect trigger="onSelfBuffStart" action="AddProgressionLevel" progression_name="craftingMedical" level="1"/>
+      </effect_group>
+    </buff>
+    <buff name="hst_add_craftingMedical_2" hidden="true" remove_on_death="false">
+      <stack_type value="replace"/>
+      <duration value="1"/>
+      <effect_group>
+        <triggered_effect trigger="onSelfBuffStart" action="AddProgressionLevel" progression_name="craftingMedical" level="2"/>
+      </effect_group>
+    </buff>
+    <buff name="hst_add_craftingMedical_4" hidden="true" remove_on_death="false">
+      <stack_type value="replace"/>
+      <duration value="1"/>
+      <effect_group>
+        <triggered_effect trigger="onSelfBuffStart" action="AddProgressionLevel" progression_name="craftingMedical" level="4"/>
+      </effect_group>
+    </buff>
+    <buff name="hst_add_craftingMedical_8" hidden="true" remove_on_death="false">
+      <stack_type value="replace"/>
+      <duration value="1"/>
+      <effect_group>
+        <triggered_effect trigger="onSelfBuffStart" action="AddProgressionLevel" progression_name="craftingMedical" level="8"/>
+      </effect_group>
+    </buff>
+    <buff name="hst_add_craftingMedical_16" hidden="true" remove_on_death="false">
+      <stack_type value="replace"/>
+      <duration value="1"/>
+      <effect_group>
+        <triggered_effect trigger="onSelfBuffStart" action="AddProgressionLevel" progression_name="craftingMedical" level="16"/>
+      </effect_group>
+    </buff>
+    <buff name="hst_add_craftingMedical_32" hidden="true" remove_on_death="false">
+      <stack_type value="replace"/>
+      <duration value="1"/>
+      <effect_group>
+        <triggered_effect trigger="onSelfBuffStart" action="AddProgressionLevel" progression_name="craftingMedical" level="32"/>
+      </effect_group>
+    </buff>
+    <buff name="hst_add_craftingMedical_64" hidden="true" remove_on_death="false">
+      <stack_type value="replace"/>
+      <duration value="1"/>
+      <effect_group>
+        <triggered_effect trigger="onSelfBuffStart" action="AddProgressionLevel" progression_name="craftingMedical" level="64"/>
+      </effect_group>
+    </buff>
+    <!-- craftingFood (max 100) -->
+    <buff name="hst_reset_craftingFood" hidden="true" remove_on_death="false">
+      <stack_type value="replace"/>
+      <duration value="1"/>
+      <effect_group>
+        <triggered_effect trigger="onSelfBuffStart" action="SetProgressionLevel" progression_name="craftingFood" level="0"/>
+      </effect_group>
+    </buff>
+    <buff name="hst_add_craftingFood_1" hidden="true" remove_on_death="false">
+      <stack_type value="replace"/>
+      <duration value="1"/>
+      <effect_group>
+        <triggered_effect trigger="onSelfBuffStart" action="AddProgressionLevel" progression_name="craftingFood" level="1"/>
+      </effect_group>
+    </buff>
+    <buff name="hst_add_craftingFood_2" hidden="true" remove_on_death="false">
+      <stack_type value="replace"/>
+      <duration value="1"/>
+      <effect_group>
+        <triggered_effect trigger="onSelfBuffStart" action="AddProgressionLevel" progression_name="craftingFood" level="2"/>
+      </effect_group>
+    </buff>
+    <buff name="hst_add_craftingFood_4" hidden="true" remove_on_death="false">
+      <stack_type value="replace"/>
+      <duration value="1"/>
+      <effect_group>
+        <triggered_effect trigger="onSelfBuffStart" action="AddProgressionLevel" progression_name="craftingFood" level="4"/>
+      </effect_group>
+    </buff>
+    <buff name="hst_add_craftingFood_8" hidden="true" remove_on_death="false">
+      <stack_type value="replace"/>
+      <duration value="1"/>
+      <effect_group>
+        <triggered_effect trigger="onSelfBuffStart" action="AddProgressionLevel" progression_name="craftingFood" level="8"/>
+      </effect_group>
+    </buff>
+    <buff name="hst_add_craftingFood_16" hidden="true" remove_on_death="false">
+      <stack_type value="replace"/>
+      <duration value="1"/>
+      <effect_group>
+        <triggered_effect trigger="onSelfBuffStart" action="AddProgressionLevel" progression_name="craftingFood" level="16"/>
+      </effect_group>
+    </buff>
+    <buff name="hst_add_craftingFood_32" hidden="true" remove_on_death="false">
+      <stack_type value="replace"/>
+      <duration value="1"/>
+      <effect_group>
+        <triggered_effect trigger="onSelfBuffStart" action="AddProgressionLevel" progression_name="craftingFood" level="32"/>
+      </effect_group>
+    </buff>
+    <buff name="hst_add_craftingFood_64" hidden="true" remove_on_death="false">
+      <stack_type value="replace"/>
+      <duration value="1"/>
+      <effect_group>
+        <triggered_effect trigger="onSelfBuffStart" action="AddProgressionLevel" progression_name="craftingFood" level="64"/>
+      </effect_group>
+    </buff>
+    <!-- craftingSeeds (max 20) -->
+    <buff name="hst_reset_craftingSeeds" hidden="true" remove_on_death="false">
+      <stack_type value="replace"/>
+      <duration value="1"/>
+      <effect_group>
+        <triggered_effect trigger="onSelfBuffStart" action="SetProgressionLevel" progression_name="craftingSeeds" level="0"/>
+      </effect_group>
+    </buff>
+    <buff name="hst_add_craftingSeeds_1" hidden="true" remove_on_death="false">
+      <stack_type value="replace"/>
+      <duration value="1"/>
+      <effect_group>
+        <triggered_effect trigger="onSelfBuffStart" action="AddProgressionLevel" progression_name="craftingSeeds" level="1"/>
+      </effect_group>
+    </buff>
+    <buff name="hst_add_craftingSeeds_2" hidden="true" remove_on_death="false">
+      <stack_type value="replace"/>
+      <duration value="1"/>
+      <effect_group>
+        <triggered_effect trigger="onSelfBuffStart" action="AddProgressionLevel" progression_name="craftingSeeds" level="2"/>
+      </effect_group>
+    </buff>
+    <buff name="hst_add_craftingSeeds_4" hidden="true" remove_on_death="false">
+      <stack_type value="replace"/>
+      <duration value="1"/>
+      <effect_group>
+        <triggered_effect trigger="onSelfBuffStart" action="AddProgressionLevel" progression_name="craftingSeeds" level="4"/>
+      </effect_group>
+    </buff>
+    <buff name="hst_add_craftingSeeds_8" hidden="true" remove_on_death="false">
+      <stack_type value="replace"/>
+      <duration value="1"/>
+      <effect_group>
+        <triggered_effect trigger="onSelfBuffStart" action="AddProgressionLevel" progression_name="craftingSeeds" level="8"/>
+      </effect_group>
+    </buff>
+    <buff name="hst_add_craftingSeeds_16" hidden="true" remove_on_death="false">
+      <stack_type value="replace"/>
+      <duration value="1"/>
+      <effect_group>
+        <triggered_effect trigger="onSelfBuffStart" action="AddProgressionLevel" progression_name="craftingSeeds" level="16"/>
+      </effect_group>
+    </buff>
+    <!-- craftingElectrician (max 100) -->
+    <buff name="hst_reset_craftingElectrician" hidden="true" remove_on_death="false">
+      <stack_type value="replace"/>
+      <duration value="1"/>
+      <effect_group>
+        <triggered_effect trigger="onSelfBuffStart" action="SetProgressionLevel" progression_name="craftingElectrician" level="0"/>
+      </effect_group>
+    </buff>
+    <buff name="hst_add_craftingElectrician_1" hidden="true" remove_on_death="false">
+      <stack_type value="replace"/>
+      <duration value="1"/>
+      <effect_group>
+        <triggered_effect trigger="onSelfBuffStart" action="AddProgressionLevel" progression_name="craftingElectrician" level="1"/>
+      </effect_group>
+    </buff>
+    <buff name="hst_add_craftingElectrician_2" hidden="true" remove_on_death="false">
+      <stack_type value="replace"/>
+      <duration value="1"/>
+      <effect_group>
+        <triggered_effect trigger="onSelfBuffStart" action="AddProgressionLevel" progression_name="craftingElectrician" level="2"/>
+      </effect_group>
+    </buff>
+    <buff name="hst_add_craftingElectrician_4" hidden="true" remove_on_death="false">
+      <stack_type value="replace"/>
+      <duration value="1"/>
+      <effect_group>
+        <triggered_effect trigger="onSelfBuffStart" action="AddProgressionLevel" progression_name="craftingElectrician" level="4"/>
+      </effect_group>
+    </buff>
+    <buff name="hst_add_craftingElectrician_8" hidden="true" remove_on_death="false">
+      <stack_type value="replace"/>
+      <duration value="1"/>
+      <effect_group>
+        <triggered_effect trigger="onSelfBuffStart" action="AddProgressionLevel" progression_name="craftingElectrician" level="8"/>
+      </effect_group>
+    </buff>
+    <buff name="hst_add_craftingElectrician_16" hidden="true" remove_on_death="false">
+      <stack_type value="replace"/>
+      <duration value="1"/>
+      <effect_group>
+        <triggered_effect trigger="onSelfBuffStart" action="AddProgressionLevel" progression_name="craftingElectrician" level="16"/>
+      </effect_group>
+    </buff>
+    <buff name="hst_add_craftingElectrician_32" hidden="true" remove_on_death="false">
+      <stack_type value="replace"/>
+      <duration value="1"/>
+      <effect_group>
+        <triggered_effect trigger="onSelfBuffStart" action="AddProgressionLevel" progression_name="craftingElectrician" level="32"/>
+      </effect_group>
+    </buff>
+    <buff name="hst_add_craftingElectrician_64" hidden="true" remove_on_death="false">
+      <stack_type value="replace"/>
+      <duration value="1"/>
+      <effect_group>
+        <triggered_effect trigger="onSelfBuffStart" action="AddProgressionLevel" progression_name="craftingElectrician" level="64"/>
+      </effect_group>
+    </buff>
+    <!-- craftingTraps (max 100) -->
+    <buff name="hst_reset_craftingTraps" hidden="true" remove_on_death="false">
+      <stack_type value="replace"/>
+      <duration value="1"/>
+      <effect_group>
+        <triggered_effect trigger="onSelfBuffStart" action="SetProgressionLevel" progression_name="craftingTraps" level="0"/>
+      </effect_group>
+    </buff>
+    <buff name="hst_add_craftingTraps_1" hidden="true" remove_on_death="false">
+      <stack_type value="replace"/>
+      <duration value="1"/>
+      <effect_group>
+        <triggered_effect trigger="onSelfBuffStart" action="AddProgressionLevel" progression_name="craftingTraps" level="1"/>
+      </effect_group>
+    </buff>
+    <buff name="hst_add_craftingTraps_2" hidden="true" remove_on_death="false">
+      <stack_type value="replace"/>
+      <duration value="1"/>
+      <effect_group>
+        <triggered_effect trigger="onSelfBuffStart" action="AddProgressionLevel" progression_name="craftingTraps" level="2"/>
+      </effect_group>
+    </buff>
+    <buff name="hst_add_craftingTraps_4" hidden="true" remove_on_death="false">
+      <stack_type value="replace"/>
+      <duration value="1"/>
+      <effect_group>
+        <triggered_effect trigger="onSelfBuffStart" action="AddProgressionLevel" progression_name="craftingTraps" level="4"/>
+      </effect_group>
+    </buff>
+    <buff name="hst_add_craftingTraps_8" hidden="true" remove_on_death="false">
+      <stack_type value="replace"/>
+      <duration value="1"/>
+      <effect_group>
+        <triggered_effect trigger="onSelfBuffStart" action="AddProgressionLevel" progression_name="craftingTraps" level="8"/>
+      </effect_group>
+    </buff>
+    <buff name="hst_add_craftingTraps_16" hidden="true" remove_on_death="false">
+      <stack_type value="replace"/>
+      <duration value="1"/>
+      <effect_group>
+        <triggered_effect trigger="onSelfBuffStart" action="AddProgressionLevel" progression_name="craftingTraps" level="16"/>
+      </effect_group>
+    </buff>
+    <buff name="hst_add_craftingTraps_32" hidden="true" remove_on_death="false">
+      <stack_type value="replace"/>
+      <duration value="1"/>
+      <effect_group>
+        <triggered_effect trigger="onSelfBuffStart" action="AddProgressionLevel" progression_name="craftingTraps" level="32"/>
+      </effect_group>
+    </buff>
+    <buff name="hst_add_craftingTraps_64" hidden="true" remove_on_death="false">
+      <stack_type value="replace"/>
+      <duration value="1"/>
+      <effect_group>
+        <triggered_effect trigger="onSelfBuffStart" action="AddProgressionLevel" progression_name="craftingTraps" level="64"/>
+      </effect_group>
+    </buff>
+    <!-- craftingWorkstations (max 75) -->
+    <buff name="hst_reset_craftingWorkstations" hidden="true" remove_on_death="false">
+      <stack_type value="replace"/>
+      <duration value="1"/>
+      <effect_group>
+        <triggered_effect trigger="onSelfBuffStart" action="SetProgressionLevel" progression_name="craftingWorkstations" level="0"/>
+      </effect_group>
+    </buff>
+    <buff name="hst_add_craftingWorkstations_1" hidden="true" remove_on_death="false">
+      <stack_type value="replace"/>
+      <duration value="1"/>
+      <effect_group>
+        <triggered_effect trigger="onSelfBuffStart" action="AddProgressionLevel" progression_name="craftingWorkstations" level="1"/>
+      </effect_group>
+    </buff>
+    <buff name="hst_add_craftingWorkstations_2" hidden="true" remove_on_death="false">
+      <stack_type value="replace"/>
+      <duration value="1"/>
+      <effect_group>
+        <triggered_effect trigger="onSelfBuffStart" action="AddProgressionLevel" progression_name="craftingWorkstations" level="2"/>
+      </effect_group>
+    </buff>
+    <buff name="hst_add_craftingWorkstations_4" hidden="true" remove_on_death="false">
+      <stack_type value="replace"/>
+      <duration value="1"/>
+      <effect_group>
+        <triggered_effect trigger="onSelfBuffStart" action="AddProgressionLevel" progression_name="craftingWorkstations" level="4"/>
+      </effect_group>
+    </buff>
+    <buff name="hst_add_craftingWorkstations_8" hidden="true" remove_on_death="false">
+      <stack_type value="replace"/>
+      <duration value="1"/>
+      <effect_group>
+        <triggered_effect trigger="onSelfBuffStart" action="AddProgressionLevel" progression_name="craftingWorkstations" level="8"/>
+      </effect_group>
+    </buff>
+    <buff name="hst_add_craftingWorkstations_16" hidden="true" remove_on_death="false">
+      <stack_type value="replace"/>
+      <duration value="1"/>
+      <effect_group>
+        <triggered_effect trigger="onSelfBuffStart" action="AddProgressionLevel" progression_name="craftingWorkstations" level="16"/>
+      </effect_group>
+    </buff>
+    <buff name="hst_add_craftingWorkstations_32" hidden="true" remove_on_death="false">
+      <stack_type value="replace"/>
+      <duration value="1"/>
+      <effect_group>
+        <triggered_effect trigger="onSelfBuffStart" action="AddProgressionLevel" progression_name="craftingWorkstations" level="32"/>
+      </effect_group>
+    </buff>
+    <buff name="hst_add_craftingWorkstations_64" hidden="true" remove_on_death="false">
+      <stack_type value="replace"/>
+      <duration value="1"/>
+      <effect_group>
+        <triggered_effect trigger="onSelfBuffStart" action="AddProgressionLevel" progression_name="craftingWorkstations" level="64"/>
+      </effect_group>
+    </buff>
+    <!-- craftingVehicles (max 100) -->
+    <buff name="hst_reset_craftingVehicles" hidden="true" remove_on_death="false">
+      <stack_type value="replace"/>
+      <duration value="1"/>
+      <effect_group>
+        <triggered_effect trigger="onSelfBuffStart" action="SetProgressionLevel" progression_name="craftingVehicles" level="0"/>
+      </effect_group>
+    </buff>
+    <buff name="hst_add_craftingVehicles_1" hidden="true" remove_on_death="false">
+      <stack_type value="replace"/>
+      <duration value="1"/>
+      <effect_group>
+        <triggered_effect trigger="onSelfBuffStart" action="AddProgressionLevel" progression_name="craftingVehicles" level="1"/>
+      </effect_group>
+    </buff>
+    <buff name="hst_add_craftingVehicles_2" hidden="true" remove_on_death="false">
+      <stack_type value="replace"/>
+      <duration value="1"/>
+      <effect_group>
+        <triggered_effect trigger="onSelfBuffStart" action="AddProgressionLevel" progression_name="craftingVehicles" level="2"/>
+      </effect_group>
+    </buff>
+    <buff name="hst_add_craftingVehicles_4" hidden="true" remove_on_death="false">
+      <stack_type value="replace"/>
+      <duration value="1"/>
+      <effect_group>
+        <triggered_effect trigger="onSelfBuffStart" action="AddProgressionLevel" progression_name="craftingVehicles" level="4"/>
+      </effect_group>
+    </buff>
+    <buff name="hst_add_craftingVehicles_8" hidden="true" remove_on_death="false">
+      <stack_type value="replace"/>
+      <duration value="1"/>
+      <effect_group>
+        <triggered_effect trigger="onSelfBuffStart" action="AddProgressionLevel" progression_name="craftingVehicles" level="8"/>
+      </effect_group>
+    </buff>
+    <buff name="hst_add_craftingVehicles_16" hidden="true" remove_on_death="false">
+      <stack_type value="replace"/>
+      <duration value="1"/>
+      <effect_group>
+        <triggered_effect trigger="onSelfBuffStart" action="AddProgressionLevel" progression_name="craftingVehicles" level="16"/>
+      </effect_group>
+    </buff>
+    <buff name="hst_add_craftingVehicles_32" hidden="true" remove_on_death="false">
+      <stack_type value="replace"/>
+      <duration value="1"/>
+      <effect_group>
+        <triggered_effect trigger="onSelfBuffStart" action="AddProgressionLevel" progression_name="craftingVehicles" level="32"/>
+      </effect_group>
+    </buff>
+    <buff name="hst_add_craftingVehicles_64" hidden="true" remove_on_death="false">
+      <stack_type value="replace"/>
+      <duration value="1"/>
+      <effect_group>
+        <triggered_effect trigger="onSelfBuffStart" action="AddProgressionLevel" progression_name="craftingVehicles" level="64"/>
+      </effect_group>
+    </buff>
+  </append>
+</configs>

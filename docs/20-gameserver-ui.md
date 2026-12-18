@@ -27,7 +27,9 @@ Browser → Traefik → Service :80 → Pod :3000 (Next.js standalone, UID 10001
 |---|---|
 | Starten, Stoppen | PATCH `spec.runStrategy` (`Always` bzw. `Halted`) |
 | Neustart | `POST /api/restart`: bei Spielern online 30 s Vorwarnung, `saveworld`, dann `sudo docker restart 7dtd-server`. Die VM läuft weiter. |
-| Spielversion | Telnet `version`, z. B. `V 2.6 (b14)` |
+| Spielversion | Telnet `version`, z. B. `V 3.5.0 (b16)` |
+| Blutmond | Telnet `gettime` und `getgamepref BloodMoonFrequency` (seit V3 im SandboxCode, nicht in der Config) |
+| Fortschritt übernehmen | V2.6-Export vom NAS, `buffplayer` mit den Restore-Buffs aus HomeServerTools, dann `givexp` in Runden bis zum alten Level |
 | Metriken | `kubevirt_vmi_vcpu_seconds_total`, `kubevirt_vmi_memory_resident_bytes`, `kubevirt_vm_resource_requests` |
 | Backups | `tar` von `/opt/7dtd/data/Saves` auf den NAS, behält die neuesten 7 (`BACKUP_KEEP`); Restore stoppt den Container und legt den alten Stand als `Saves.pre-restore` ab |
 | Mod-Upload | Zip als roher Body per SFTP auf die VM, `sudo unzip -o` nach `/opt/7dtd/mods`, maximal 100 MB (`MAX_MOD_UPLOAD_BYTES`) |
@@ -42,14 +44,15 @@ die Session zusätzlich selbst (`requireSession()`).
 | Seite | Pfad | Inhalt | Screenshot |
 |---|---|---|---|
 | Dashboard | `/` | Status, CPU, RAM, Blutmond-Countdown, Version, Starten, Stoppen, Neustarten | [02](screenshots/02-dashboard.png) |
-| Spieler | `/players` | Online-Spieler mit Session-Dauer, Broadcast an alle | [03](screenshots/03-players.png) |
+| Spieler | `/players` | Online-Spieler mit Session-Dauer, Broadcast an alle, Fortschritt aus V2.6 übernehmen | [03](screenshots/03-players.png) |
 | Konsole | `/console` | Telnet-Konsole | [04](screenshots/04-console.png) |
 | Logs | `/logs` | Live-Log des aktuellen Container-Starts mit Suche, Pause, Kopieren, Download; Telnet-Verbindungen standardmäßig ausgeblendet | [05](screenshots/05-logs.png) |
 | Config | `/config` | `serverconfig.xml` mit typgerechten Controls, Suche und XML-Expertenmodus; Speichern startet den Container neu | [06](screenshots/06-config.png) |
 | Backups | `/backups` | Erstellen, Inhalt ansehen, Download, Restore, Löschen | [07](screenshots/07-backups.png) |
 | Mods | `/mods` | Upload, Löschen, „Mods anwenden (Neustart)“; Stock-Mods (`0_TFP`, `TFP_`, `Xample_`) sind geschützt | [08](screenshots/08-mods.png) |
 
-Die Config-Seite schreibt `/opt/7dtd/config/serverconfig.xml`. Damit das wirkt, muss die Datei vollständig sein und
+Die Config-Seite schreibt `/opt/7dtd/config/serverconfig.xml`. Das Schema (`src/lib/configSchema.ts`) deckt genau die
+68 Properties von V3.5 ab; ein Test vergleicht es mit der Liste aus der mitgelieferten `sdtdserver.xml`. Damit das wirkt, muss die Datei vollständig sein und
 auf `serverfiles/sdtdserver.xml` gemountet werden ([Gameserver: Fallstricke](19-gameserver.md#fallstricke)).
 
 ## Secrets
