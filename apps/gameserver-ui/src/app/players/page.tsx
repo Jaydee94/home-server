@@ -45,7 +45,7 @@ export default function PlayersPage() {
     const ok = await confirm({
       title: again ? `${p.name} erneut hochstufen?` : `Fortschritt für ${p.name} übernehmen?`,
       body: again
-        ? `Die Crafting-Stände werden noch einmal auf den V2.6-Stand gesetzt (auch nach unten). XP gibt es nur, wenn ${p.name} unter Level ${p.oldLevel} liegt.`
+        ? `Die Crafting-Stände werden noch einmal auf den V2.6-Stand gesetzt (auch nach unten). XP gibt es beim zweiten Lauf nicht.`
         : `${p.name} bekommt Level ${p.oldLevel} (XP per givexp) und die Crafting-Stände aus V2.6. Die Skillpunkte verteilt ${p.name} danach selbst. Dauert bis zu einer halben Minute.`,
       danger: again,
     });
@@ -58,7 +58,7 @@ export default function PlayersPage() {
     });
     const d = await r.json().catch(() => ({}));
     setRestoring(null);
-    toast(r.ok ? "ok" : "error", r.ok ? `${p.name}: Level ${d.level} von ${d.targetLevel}, ${d.buffs} Buffs gesetzt` : (d.error ?? "Fehlgeschlagen"));
+    toast(r.ok ? "ok" : "error", r.ok ? `${p.name}: XP für Level ${d.targetLevel} vergeben, ${d.buffs} Buffs gesetzt` : (d.error ?? "Fehlgeschlagen"));
     fetch("/api/progress").then((res) => res.json()).then((x) => setOldPlayers(x.players ?? [])).catch(() => {});
   }
 

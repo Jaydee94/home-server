@@ -79,11 +79,12 @@ export function xpBetween(from: number, to: number): number {
   return sum;
 }
 
-// givexp läuft beim Client über AddLevelExp mit useBonus=true, der XP-Multiplikator der
-// Sandbox greift also. Die UI gibt deshalb etwas weniger und füllt danach in Runden auf.
+// givexp läuft beim Client über AddLevelExp mit useBonus=true: der XP-Multiplikator der Sandbox
+// greift (am 18.12.2026 bestätigt, 8 × givexp bei 300 % führten zu Level 300). Die UI rechnet ihn
+// heraus und gibt die XP genau einmal.
 export function givexpAmount(xpNeeded: number, multiplierPercent: number): number {
   const factor = multiplierPercent > 0 ? multiplierPercent / 100 : 1;
-  return Math.max(1, Math.floor((xpNeeded / factor) * 0.97));
+  return Math.max(1, Math.ceil(xpNeeded / factor));
 }
 
 export function parseGamePrefNumber(output: string, pref: string): number | null {
