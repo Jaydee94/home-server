@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xml>
+  <Name value="HomeServerTools" />
+  <DisplayName value="Home Server Tools" />
+  <Description value="Serverseitige Helfer für den Home-Server: Sandbox-Optionen auslesen, Fortschritt per Buff wiederherstellen." />
+  <Author value="jaydee94" />
+  <Version value="1.0.0" />
+  <Website value="https://github.com/Jaydee94/home-server" />
+</xml>

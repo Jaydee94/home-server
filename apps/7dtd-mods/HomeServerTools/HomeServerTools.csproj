@@ -1,0 +1,28 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Build gegen eine 7DTD-V3.5-Installation: dotnet build -c Release -p:ManagedDir=<.../7DaysToDieServer_Data/Managed> -->
+  <PropertyGroup>
+    <AssemblyName>HomeServerTools</AssemblyName>
+    <RootNamespace>HomeServerTools</RootNamespace>
+    <TargetFramework>net48</TargetFramework>
+    <LangVersion>7.3</LangVersion>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <Deterministic>true</Deterministic>
+    <OutputPath>bin\Release</OutputPath>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <CopyLocalLockFileAssemblies>false</CopyLocalLockFileAssemblies>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="src\**\*.cs" />
+    <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" Version="1.0.3" PrivateAssets="all" />
+  </ItemGroup>
+  <ItemGroup>
+    <Reference Include="Assembly-CSharp"><HintPath>$(ManagedDir)/Assembly-CSharp.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.CoreModule"><HintPath>$(ManagedDir)/UnityEngine.CoreModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="LogLibrary" Condition="Exists('$(ManagedDir)/LogLibrary.dll')"><HintPath>$(ManagedDir)/LogLibrary.dll</HintPath><Private>false</Private></Reference>
+  </ItemGroup>
+  <Target Name="FailIfGameDllsMissing" BeforeTargets="ResolveReferences" Condition="!Exists('$(ManagedDir)/Assembly-CSharp.dll')">
+    <Error Text="ManagedDir zeigt auf keine 7DTD-Installation: '$(ManagedDir)'" />
+  </Target>
+</Project>
