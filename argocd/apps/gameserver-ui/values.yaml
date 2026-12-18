@@ -7,7 +7,7 @@ image:
   # every build on main; Renovate (helm-values manager) then opens a PR that
   # bumps the digest below. Do not drop the digest — without it nothing rolls
   # out any more (pullPolicy is IfNotPresent).
-  tag: "stable@sha256:36a6841a8f5a31cf2454a008a0579a00c7d461a3f3f5fe13c9360baf89641351"
+  tag: "stable@sha256:92d76d2fb8e2ad204bc1ee5a59a80087173f6fe855e1a4ca245742cadf6d9b01"
   pullPolicy: IfNotPresent
 
 ingress:
