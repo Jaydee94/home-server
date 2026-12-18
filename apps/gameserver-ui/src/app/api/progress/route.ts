@@ -7,16 +7,10 @@ import { parseLp, telnetBatch, telnetCommand, telnetOptsFromEnv, type Player } f
 import { buildBuffCommands, givexpAmount, parseGamePrefNumber, xpBetween } from "@/lib/progress";
 import { loadProgress, loadRestored, markRestored } from "@/lib/progressStore";
 import { withServerLock } from "@/lib/oplock";
-import { sleep } from "@/lib/sleep";
 
 const NAS = process.env.NAS_MOUNT_PATH ?? "/mnt/gameserver-data";
 const PROGRESS_FILE = process.env.PROGRESS_FILE ?? join(NAS, "archive-v2.6", "progress-v2.6.json");
 const RESTORED_FILE = process.env.PROGRESS_RESTORED_FILE ?? join(NAS, "progress-restored.json");
-// Runden, in denen givexp das Level auffüllt. Jede Runde schließt den Großteil der Lücke,
-// weil givexpAmount knapp unter dem Bedarf bleibt.
-const MAX_XP_ROUNDS = 8;
-// Zeit für den Client, XP zu verbuchen und den neuen Level an den Server zu melden.
-const SYNC_WAIT_MS = 3000;
 
 async function onlinePlayers(): Promise<{ ssh: SshClient; players: Player[] } | null> {
   const status = await VmClient.inCluster().getStatus();
@@ -62,7 +56,8 @@ export async function POST(req: Request) {
   if (typeof eosId !== "string") return NextResponse.json({ error: "eosId fehlt" }, { status: 400 });
   const record = loadProgress(PROGRESS_FILE)[eosId];
   if (!record) return NextResponse.json({ error: "Spieler nicht im V2.6-Export" }, { status: 404 });
-  if (loadRestored(RESTORED_FILE)[eosId] && force !== true) {
+  const alreadyRestored = !!loadRestored(RESTORED_FILE)[eosId];
+  if (alreadyRestored && force !== true) {
     return NextResponse.json({ error: "Fortschritt wurde schon übernommen (erneut nur mit force)" }, { status: 409 });
   }
 
@@ -79,19 +74,19 @@ export async function POST(req: Request) {
 
       const multiplier =
         parseGamePrefNumber(await telnetCommand(state.ssh, opts, "getgamepref XPMultiplier"), "XPMultiplier") ?? 100;
-      let level = player.level;
-      for (let round = 0; round < MAX_XP_ROUNDS && level < record.level; round++) {
-        const xp = givexpAmount(xpBetween(level, record.level), multiplier);
+      // XP genau einmal geben. lp meldet das Level eines Remote-Spielers nicht zeitnah, eine
+      // Schleife mit lp-Kontrolle legt deshalb immer weiter nach (Level 300 statt 79).
+      const fromLevel = player.level;
+      // Bei einem Wiederholungslauf kein XP: das Level aus lp ist nicht verlässlich, XP käme doppelt.
+      if (!alreadyRestored && fromLevel < record.level) {
+        const xp = givexpAmount(xpBetween(fromLevel, record.level), multiplier);
         await telnetCommand(state.ssh, opts, `givexp ${player.id} ${xp}`);
-        await sleep(SYNC_WAIT_MS);
-        const now = parseLp(await telnetCommand(state.ssh, opts, "lp")).find((p) => p.crossId === eosId);
-        if (!now) break;
-        level = now.level;
       }
 
+      const level = Math.max(fromLevel, record.level);
       markRestored(RESTORED_FILE, eosId, { at: new Date().toISOString(), level, buffs: buffs.length });
       await telnetCommand(state.ssh, opts, `pm ${player.id} "Dein Fortschritt aus V2.6 ist übernommen: Level ${level}, Crafting-Stände gesetzt."`).catch(() => "");
-      return NextResponse.json({ ok: true, level, targetLevel: record.level, buffs: buffs.length });
+      return NextResponse.json({ ok: true, fromLevel, targetLevel: record.level, buffs: buffs.length });
     } catch (err) {
       return NextResponse.json({ error: String(err) }, { status: 502 });
     }

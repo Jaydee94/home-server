@@ -31,9 +31,11 @@ Die UI ordnet ihn über die EOS-ID (`crossid` in `lp`) zu und
 
 1. setzt jeden Crafting-Stand über Buffs des Mods HomeServerTools: `hst_reset_<skill>` auf 0, dann
    `hst_add_<skill>_<n>` in Zweierpotenzen (70 = 64 + 4 + 2), begrenzt auf das V3.5-Maximum,
-2. gibt mit `givexp` XP bis zum alten Level. `givexp` läuft beim Client mit Bonus, der XP-Multiplikator (300 %) greift
-   also. Die UI gibt deshalb knapp unter dem Bedarf und füllt in bis zu acht Runden auf,
-3. merkt sich den Restore in `progress-restored.json` auf dem NAS. Ein zweiter Lauf geht nur über Erneut.
+2. gibt mit `givexp` einmal genau die XP bis zum alten Level. `givexp` läuft beim Client mit Bonus, deshalb rechnet
+   die UI den XP-Multiplikator (300 %) heraus. Eine Schleife mit Kontrolle über `lp` geht nicht: `lp` meldet das Level
+   eines Remote-Spielers nicht zeitnah. Der erste Test am 18.12.2026 hat so achtmal nachgelegt und Level 300 ergeben,
+3. merkt sich den Restore in `progress-restored.json` auf dem NAS. Ein zweiter Lauf über Erneut setzt nur die
+   Crafting-Stände und gibt kein XP.
 
 Die Skillpunkte aus den Leveln verteilen die Spieler selbst. Inventar, Kisten und Basen werden nicht übernommen.
 Die XP-Kurve stammt aus `Progression.GetExpForNextLevel`: `10000 · 1,05^min(Level + 1, 60)`.

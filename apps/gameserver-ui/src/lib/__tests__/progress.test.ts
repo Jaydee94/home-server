@@ -71,11 +71,10 @@ describe("XP-Kurve (Progression.getExpForLevel, V3.5)", () => {
 });
 
 describe("givexpAmount", () => {
-  it("rechnet den XP-Multiplikator heraus und bleibt leicht darunter", () => {
-    // 300 % Multiplikator: 30000 benötigt → knapp unter 10000 geben
-    const amount = givexpAmount(30000, 300);
-    expect(amount).toBeLessThanOrEqual(10000);
-    expect(amount).toBeGreaterThan(9500);
+  it("rechnet den XP-Multiplikator heraus und rundet auf", () => {
+    // givexp läuft beim Client mit Bonus: bei 300 % kommen 10000 × 3 = 30000 an
+    expect(givexpAmount(30000, 300)).toBe(10000);
+    expect(givexpAmount(30001, 300)).toBe(10001);
   });
 
   it("gibt mindestens 1 XP", () => {
@@ -83,7 +82,7 @@ describe("givexpAmount", () => {
   });
 
   it("behandelt einen fehlenden Multiplikator wie 100 %", () => {
-    expect(givexpAmount(1000, 0)).toBeGreaterThan(950);
+    expect(givexpAmount(1000, 0)).toBe(1000);
   });
 });
 
