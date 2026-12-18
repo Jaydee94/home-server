@@ -39,17 +39,11 @@ export default function Dashboard() {
   useEffect(() => {
     if (!running) return;
     (async () => {
-      const [gtRes, cfgRes] = await Promise.all([fetch("/api/gametime"), fetch("/api/config")]);
+      const gtRes = await fetch("/api/gametime");
       if (!gtRes.ok) return;
       const gt = await gtRes.json();
-      let freq = 7;
-      if (cfgRes.ok) {
-        const d = await cfgRes.json();
-        const { extractConfigValue } = await import("@/lib/config");
-        freq = Number(extractConfigValue(d.xml ?? "", "BloodMoonFrequency") ?? "7") || 7;
-      }
       const { bloodMoonLabel } = await import("@/lib/gametime");
-      setHorde(bloodMoonLabel(gt, freq));
+      setHorde(bloodMoonLabel(gt, gt?.bloodMoonFrequency ?? 7));
     })().catch(() => {});
   }, [running]);
   useEffect(() => {

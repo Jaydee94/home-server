@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, afterEach } from "vitest";
 import { EventEmitter } from "node:events";
-import { parseLp, extractCommandOutput, telnetCommand } from "@/lib/telnet";
+import { parseLp, extractCommandOutput, telnetCommand, telnetBatch } from "@/lib/telnet";
 import type { SshClient } from "@/lib/ssh";
 
 describe("parseLp", () => {
@@ -12,8 +12,8 @@ describe("parseLp", () => {
     ].join("\n");
     const players = parseLp(output);
     expect(players).toHaveLength(2);
-    expect(players[0]).toEqual({ name: "Hans", id: "171", health: 100, level: 1, ping: 0 });
-    expect(players[1]).toEqual({ name: "Greta", id: "172", health: 80, level: 3, ping: 5 });
+    expect(players[0]).toEqual({ name: "Hans", id: "171", health: 100, level: 1, ping: 0, crossId: "EOS_abc123" });
+    expect(players[1]).toEqual({ name: "Greta", id: "172", health: 80, level: 3, ping: 5, crossId: "EOS_def456" });
   });
 
   it("gibt leeres Array zurück wenn keine Spieler online", () => {
@@ -29,6 +29,12 @@ describe("extractCommandOutput", () => {
       "Day 2, 05:53",
     ].join("\n");
     expect(extractCommandOutput(raw, "gettime")).toBe("Day 2, 05:53");
+  });
+
+  it("parst die EOS-ID (crossid) für die Zuordnung über Welten hinweg", () => {
+    const out =
+      "0. id=171, Hans, pos=(100.0, 64.0, 200.0), rot=(0.0, 0.0, 0.0), remote=True, health=100, deaths=0, zombies=5, players=0, score=0, level=1, pltfmid=Steam_76561198000000001, crossid=EOS_abc123, ip=127.0.0.1, ping=0";
+    expect(parseLp(out)[0].crossId).toBe("EOS_abc123");
   });
 
   it("nimmt bei doppeltem Marker (History) den letzten Treffer", () => {
@@ -102,5 +108,36 @@ describe("telnetCommand", () => {
     const result = await promise;
     expect(result).toBe("Day 2, 05:53");
     expect(close).toHaveBeenCalled();
+  });
+});
+
+describe("telnetBatch", () => {
+  afterEach(() => vi.useRealTimers());
+
+  it("schickt alle Befehle in einer Sitzung nacheinander und meldet sich danach ab", async () => {
+    vi.useFakeTimers();
+    const channel = new FakeChannel();
+    const { ssh, close } = fakeSsh(channel);
+
+    const promise = telnetBatch(ssh, { port: 8081, password: "" }, ["buffplayer 1 a", "buffplayer 1 b"], 100);
+    await vi.advanceTimersByTimeAsync(0);
+    channel.emit("data", "Logon successful");
+    await vi.advanceTimersByTimeAsync(0);
+    expect(channel.writes).toEqual(["buffplayer 1 a\r\n"]);
+
+    await vi.advanceTimersByTimeAsync(100);
+    expect(channel.writes).toEqual(["buffplayer 1 a\r\n", "buffplayer 1 b\r\n"]);
+
+    await vi.advanceTimersByTimeAsync(1000);
+    expect(channel.ended).toContain("exit\r\n");
+    await expect(promise).resolves.toBe(2);
+    expect(close).toHaveBeenCalled();
+  });
+
+  it("lehnt Befehle mit Zeilenumbruch ab, bevor etwas gesendet wird", async () => {
+    const channel = new FakeChannel();
+    const { ssh } = fakeSsh(channel);
+    await expect(telnetBatch(ssh, { port: 8081, password: "" }, ["ok", "bad\nshutdown"])).rejects.toThrow();
+    expect(channel.writes).toEqual([]);
   });
 });

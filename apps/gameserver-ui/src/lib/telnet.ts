@@ -6,6 +6,8 @@ export interface Player {
   health: number;
   level: number;
   ping: number;
+  // EOS-ID (z. B. "EOS_0002…"), bleibt über Welten hinweg gleich.
+  crossId?: string;
 }
 
 export function parseLp(output: string): Player[] {
@@ -15,12 +17,14 @@ export function parseLp(output: string): Player[] {
   for (const line of output.split("\n")) {
     const m = line.match(lineRe);
     if (m) {
+      const cross = line.match(/crossid=(EOS_[0-9a-fA-F]+)/);
       players.push({
         id: m[1],
         name: m[2].trim(),
         health: Number(m[3]),
         level: Number(m[4]),
         ping: Number(m[5]),
+        ...(cross ? { crossId: cross[1] } : {}),
       });
     }
   }
@@ -114,6 +118,73 @@ export async function telnetCommand(ssh: SshClient, opts: TelnetOptions, command
     channel.on("error", (e) => settle(() => reject(e)));
     channel.on("close", () =>
       settle(() => (result !== null ? resolve(result) : reject(new Error("Telnet closed before response")))),
+    );
+  });
+}
+
+// Schickt mehrere Befehle in einer Telnet-Sitzung, mit Pause dazwischen, und meldet sich
+// danach per `exit` ab. Die Ausgaben werden nicht ausgewertet; Rückgabe ist die Anzahl
+// gesendeter Befehle. Gedacht für Serien wie buffplayer, bei denen eine eigene Sitzung je
+// Befehl zu langsam wäre.
+export async function telnetBatch(
+  ssh: SshClient,
+  opts: TelnetOptions,
+  commands: string[],
+  delayMs = 150,
+): Promise<number> {
+  if (commands.some((c) => /[\r\n\x00]/.test(c))) throw new Error("Ungültiger Befehl im Batch");
+  const { port, password, timeoutMs = 10000 } = opts;
+  const { channel, close } = await ssh.forwardOut(port);
+  return new Promise((resolve, reject) => {
+    let buf = "";
+    let started = false;
+    let sent = 0;
+    let settled = false;
+    const timers: ReturnType<typeof setTimeout>[] = [];
+    const settle = (fn: () => void) => {
+      if (settled) return;
+      settled = true;
+      timers.forEach(clearTimeout);
+      close();
+      fn();
+    };
+    // Sicherheitsnetz: Login plus alle Befehle müssen in diese Zeit passen.
+    timers.push(setTimeout(() => {
+      channel.destroy();
+      settle(() => reject(new Error("Telnet timeout")));
+    }, timeoutMs + commands.length * delayMs + 2000));
+
+    const sendNext = () => {
+      if (sent < commands.length) {
+        channel.write(commands[sent] + "\r\n");
+        sent++;
+        timers.push(setTimeout(sendNext, delayMs));
+        return;
+      }
+      // Kurz warten, damit der Server den letzten Befehl verarbeitet, dann sauber abmelden.
+      timers.push(setTimeout(() => {
+        channel.end("exit\r\n");
+        timers.push(setTimeout(() => { channel.destroy(); settle(() => resolve(sent)); }, 1500));
+      }, 500));
+    };
+
+    channel.setEncoding("utf8");
+    channel.on("data", (chunk: string) => {
+      if (started) return;
+      buf += chunk;
+      if (buf.includes("Please enter password:")) {
+        channel.write(password + "\r\n");
+        buf = "";
+        return;
+      }
+      if (buf.includes("Logon successful") || buf.includes("Press 'help'")) {
+        started = true;
+        sendNext();
+      }
+    });
+    channel.on("error", (e) => settle(() => reject(e)));
+    channel.on("close", () =>
+      settle(() => (started && sent === commands.length ? resolve(sent) : reject(new Error("Telnet closed early")))),
     );
   });
 }

@@ -24,7 +24,7 @@ describe("buildConfigModel", () => {
     const groups = buildConfigModel(XML);
     const all = groups.flatMap((g) => g.fields);
     const name = all.find((f) => f.name === "ServerName");
-    const diff = all.find((f) => f.name === "GameDifficulty");
+    const diff = all.find((f) => f.name === "PlayerKillingMode");
     expect(name?.current).toBe("ZCPM");
     expect(name?.inFile).toBe(true);
     expect(diff?.current).toBe("3");
@@ -33,7 +33,7 @@ describe("buildConfigModel", () => {
   it("zeigt Schema-Defaults für nicht im File vorhandene Properties (inFile=false)", () => {
     const diffXmlWithout = `<?xml version="1.0"?>\n<ServerSettings>\n  <property name="ServerName" value="ZCPM"/>\n</ServerSettings>`;
     const groups = buildConfigModel(diffXmlWithout);
-    const diff = groups.flatMap((g) => g.fields).find((f) => f.name === "GameDifficulty");
+    const diff = groups.flatMap((g) => g.fields).find((f) => f.name === "PlayerKillingMode");
     expect(diff).toBeDefined();
     expect(diff?.inFile).toBe(false);
     expect(diff?.current).toBe(diff?.default);
