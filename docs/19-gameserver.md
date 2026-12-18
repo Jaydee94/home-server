@@ -18,7 +18,7 @@ bekommen ihn per Node-Sharing, ein Port ins Internet ist nicht offen.
 ```text
 argocd/apps/kubevirt     virt-operator/-api/-controller/-handler, CDI
 argocd/apps/gameserver
-  ├─ DataVolume 7dtd-os-disk    40Gi local-path, Ubuntu 22.04 Cloud-Image
+  ├─ DataVolume 7dtd-os-disk    60 GiB (von Hand vergrößert), local-path, Ubuntu 22.04 Cloud-Image
   ├─ SealedSecret gameserver-cloudinit   komplette cloud-init-Userdata
   ├─ CronJobs gameserver-start/-stop     patchen runStrategy
   └─ VirtualMachine 7dtd-server          4 Kerne, 10Gi RAM, feste MAC
@@ -40,7 +40,7 @@ in der Vorlage unten.
 |---|---|---|
 | `vm.runStrategy` | `Halted` | Startzustand; danach steuern CronJobs und UI, ArgoCD ignoriert das Feld |
 | `vm.cpu.cores` / `vm.memory.guest` | `4` / `10Gi` | Ressourcen der VM |
-| `dataVolume.size` | `40Gi` | OS, Docker und Spieldateien (ca. 30 GB) |
+| `dataVolume.size` | `40Gi` | Größe beim Import. Die Disk ist inzwischen auf 60 GiB vergrößert, siehe Fallstricke |
 | `schedule.start` / `schedule.stop` | `0 20 * * 3` / `0 0 * * 4` | Mittwoch 20:00 bis Donnerstag 00:00, `Europe/Berlin` |
 | `schedule.kubectlImage` | `rancher/kubectl:v1.36.2` | Image der CronJobs |
 | `sealedSecret.encryptedUserdata` | gesetzt | versiegelte cloud-init-Userdata |
@@ -243,6 +243,12 @@ Die Themen KVM, AppArmor, Bootstrap-Reihenfolge, `runStrategy` und Tailscale-Tag
   Neue Mounts greifen erst nach `docker compose up -d`, ein `restart` reicht nicht.
 - Das Image deklariert fünf Volumes. Sind sie nicht alle benannt, legt jedes `docker compose up -d` anonyme Volumes
   an. Bis V2.6 sammelten sich so 20 Volumes und eine verwaiste 17-GB-Installation, die Disk lief auf 96 %.
+- Die Disk wächst nicht über Kubernetes. `local-path` erlaubt keine PVC-Erweiterung, deshalb läuft auch KubeVirts
+  `ExpandDisks` ins Leere. Die Disk wird von Hand vergrößert: Welt speichern, Container und VM stoppen,
+  auf dem Host `sudo truncate -s <neu>G /var/lib/rancher/k3s/storage/*_gameserver_7dtd-os-disk/disk.img`, VM starten.
+  cloud-init (`growpart`, `resizefs`) zieht Partition und ext4 beim Boot automatisch nach. Danach
+  `cd /opt/7dtd && sudo docker compose up -d`, weil `unless-stopped` einen von Hand gestoppten Container nicht
+  wieder startet. PVC und `values.yaml` zeigen weiter die Importgröße. Stand 18.12.2026: 60 GiB.
 - Seit V3 stehen XP, Loot, Tageslänge, Zombie-Tempo, Blutmond und Stack-Größen im `SandboxCode`, nicht mehr als
   einzelne Properties. Alte Properties wie `LootAbundance` ignoriert der Server. `getsandboxoptions` zeigt die
   aktiven Werte, `sandboxinfo` (Mod HomeServerTools) alle Optionen mit Index und Werteliste. Der Code ist `A` plus
