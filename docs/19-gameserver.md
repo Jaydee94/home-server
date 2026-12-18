@@ -30,7 +30,9 @@ argocd/apps/gameserver
 Ein Pod reicht nicht, weil Node-Sharing einen eigenen Tailscale-Node mit eigener Identität verlangt.
 Service, Ingress und MetalLB gibt es deshalb nicht. Die feste MAC (`vm.macAddress`) hält das netplan-Match aus dem
 ersten Boot gültig; ohne sie bliebe `enp1s0` nach einem neuen VMI ohne Netz. 10Gi RAM sind gesetzt, weil 7DTD 8Gi
-ausschöpfte und der OOM-Killer `tailscaled` traf.
+ausschöpfte und der OOM-Killer `tailscaled` traf. Seit dem 18.12.2026 hat die VM zusätzlich 4 GiB Swap
+(`/swapfile`, `vm.swappiness=10`). Das versiegelte cloud-init enthält ihn noch nicht. Er ist von Hand angelegt und steht
+in der Vorlage unten.
 
 ## Konfiguration
 
@@ -93,6 +95,11 @@ runcmd:
   - apt-get update -qq
   - apt-get install -y tailscale
   - tailscale up --authkey=DEIN_TAILSCALE_AUTHKEY --advertise-tags=tag:gameserver --hostname=7dtd-server
+
+  # 4 GiB Swap als Sicherheitsnetz: ohne Swap trifft der OOM-Killer bei RAM-Spitzen sofort Prozesse
+  - fallocate -l 4G /swapfile && chmod 600 /swapfile && mkswap /swapfile && swapon /swapfile
+  - echo '/swapfile none swap sw 0 0' >> /etc/fstab
+  - echo 'vm.swappiness=10' > /etc/sysctl.d/99-swappiness.conf && sysctl -p /etc/sysctl.d/99-swappiness.conf
 
   - mkdir -p /opt/7dtd/data /opt/7dtd/config /opt/7dtd/mods
 
