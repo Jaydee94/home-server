@@ -52,7 +52,7 @@ jobs:
           exit-code: "0"
       - name: Upload Trivy SARIF to the Security tab
         if: always()
-        uses: github/codeql-action/upload-sarif@819595899d1cfe1cc8699600736abce75d59edb3 # v4.39.6
+        uses: github/codeql-action/upload-sarif@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
         with:
           sarif_file: trivy-results.sarif
       # Blocking part: any HIGH/CRITICAL misconfiguration or secret that is
@@ -240,7 +240,7 @@ jobs:
         run: echo "::warning::Trivy could not scan ${IMAGE} (image unpullable or scanner error) — no results uploaded"
       - name: Upload Trivy SARIF to the Security tab
         if: always() && hashFiles('trivy-image-results.sarif') != ''
-        uses: github/codeql-action/upload-sarif@819595899d1cfe1cc8699600736abce75d59edb3 # v4.39.6
+        uses: github/codeql-action/upload-sarif@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
         with:
           sarif_file: trivy-image-results.sarif
           # Stable per image name — not the matrix index, which shifts as
