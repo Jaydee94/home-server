@@ -38,7 +38,9 @@ dataVolume:
   name: 7dtd-os-disk
   # Ubuntu 22.04 LTS cloud image — CDI imports it directly from upstream
   sourceUrl: https://cloud-images.ubuntu.com/jammy/current/jammy-server-cloudimg-amd64.img
-  # 40 Gi: OS + Docker images + 7DTD game files (~30 GB after install)
+  # Size at import time. The live disk.img was grown to 60 Gi by hand (local-path
+  # cannot expand PVCs, see docs/19-gameserver.md). Changing this value does not
+  # resize anything and would only make ArgoCD try to patch the DataVolume.
   size: 40Gi
   storageClass: local-path
 
