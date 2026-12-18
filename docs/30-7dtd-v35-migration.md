@@ -14,7 +14,7 @@ Auf dem NAS unter `//jays-ugreen/gameserver-data/archive-v2.6/`:
 | `mods-config-v2.6-2026-12-18T13-01-27.tar.gz` | `/opt/7dtd/mods`, `serverconfig.xml`, `docker-compose.yml` |
 | `progress-v2.6.json` | Fortschritt je Spieler, aus den `.ttp`-Dateien gelesen; Quelle für die Restore-Funktion |
 
-In der VM liegt der alte Stand außerdem unter `/opt/7dtd/old-v2.6/`. Der Ordner kann weg, sobald die neue Welt läuft.
+Das NAS-Archiv ist die einzige Kopie. Die Kopie in der VM (`/opt/7dtd/old-v2.6/`) ist seit dem 18.12.2026 gelöscht.
 
 ## Fortschritt übernehmen
 
