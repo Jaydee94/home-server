@@ -155,7 +155,7 @@ home-assistant:
       args:
         - |
           set -eu
-          VERSION=2.0.3
+          VERSION=2.0.4
           NAME=dreame_vacuum
           DEST="/config/custom_components/${NAME}"
           MARKER="/config/.extension-versions/${NAME}"
