@@ -9,4 +9,4 @@ dependencies:
   # renovate: datasource=helm registryUrl=https://charts.jetstack.io
   - name: cert-manager
     repository: https://charts.jetstack.io
-    version: "1.21.3"
+    version: "v1.22.0"
