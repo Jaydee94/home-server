@@ -28,7 +28,6 @@ def arr_metrics(lines, app, base, key):
     api_version = "v1" if app == "prowlarr" else "v3"
     status = http_json(f"{base}/api/{api_version}/system/status", arr_headers(key))
     version = status.get("version", "unknown")
-    lines.append(f'media_exporter_scrape_success{{app="{app}"}} 1')
     lines.append(f'media_app_info{{app="{app}",version="{version}"}} 1')
     if app == "sonarr":
       series = http_json(f"{base}/api/v3/series", arr_headers(key))
@@ -49,6 +48,7 @@ def arr_metrics(lines, app, base, key):
       enabled = sum(1 for indexer in indexers if indexer.get("enable", False))
       lines.append(f"media_prowlarr_indexers_total {len(indexers)}")
       lines.append(f"media_prowlarr_indexers_enabled {enabled}")
+    lines.append(f'media_exporter_scrape_success{{app="{app}"}} 1')
   except Exception:
     lines.append(f'media_exporter_scrape_success{{app="{app}"}} 0')
 
@@ -60,7 +60,6 @@ def sabnzbd_metrics(lines, base, key):
   try:
     params = urllib.parse.urlencode({"mode": "queue", "output": "json", "apikey": key})
     queue = http_json(f"{base}/api?{params}").get("queue", {})
-    lines.append(f'media_exporter_scrape_success{{app="{app}"}} 1')
     bytes_left = float(queue.get("mbleft", 0)) * 1024 * 1024
     bytes_per_second = float(queue.get("kbpersec", 0)) * 1024
     lines.append(f"media_sabnzbd_queue_total {queue.get('noofslots_total', 0)}")
@@ -68,6 +67,7 @@ def sabnzbd_metrics(lines, base, key):
     lines.append(f"media_sabnzbd_download_bytes_per_second {bytes_per_second}")
     paused = 1 if str(queue.get("paused", "")).lower() in ("true", "1", "yes") else 0
     lines.append(f"media_sabnzbd_paused {paused}")
+    lines.append(f'media_exporter_scrape_success{{app="{app}"}} 1')
   except Exception:
     lines.append(f'media_exporter_scrape_success{{app="{app}"}} 0')
 
@@ -137,4 +137,5 @@ class Handler(BaseHTTPRequestHandler):
   def log_message(self, fmt, *args):
     return
 
-ThreadingHTTPServer(("", int(env("PORT", "9108"))), Handler).serve_forever()
+if __name__ == "__main__":
+  ThreadingHTTPServer(("", int(env("PORT", "9108"))), Handler).serve_forever()
