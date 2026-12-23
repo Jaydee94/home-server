@@ -20,7 +20,7 @@ Ein nächtliches [restic](https://restic.net)-Backup sichert alle Daten des Home
 | alle local-path-Volumes | `/var/lib/rancher/k3s/storage` | Home Assistant, Pi-hole, *arr-Configs, Grafana, Semaphore usw. |
 | Semaphore-Secrets | `/etc/semaphore-secrets` | Admin-Passwort, SSH-Key, Encryption-Key |
 
-`backup_excludes` lässt die OS-Disk der 7DTD-VM und das SABnzbd-Incomplete-Volume weg, beide sind groß und neu erzeugbar. Der Sealed-Secrets-Controller rotiert seinen Schlüssel alle 30 Tage und behält die alten. Ein einmaliger Export veraltet deshalb, das nächtliche Backup enthält immer alle Schlüssel.
+`backup_excludes` lässt die OS-Disk der 7DTD-VM und das SABnzbd-Incomplete-Volume weg, beide sind groß und neu erzeugbar. Die Spielstände auf der OS-Disk sichert der CronJob `gameserver-ui-backup` auf die NAS ([Gameserver](19-gameserver.md#backup)). Der Sealed-Secrets-Controller rotiert seinen Schlüssel alle 30 Tage und behält die alten. Ein einmaliger Export veraltet deshalb, das nächtliche Backup enthält immer alle Schlüssel.
 
 Grenzen:
 
@@ -44,7 +44,7 @@ Grenzen:
    ssh jaydee@192.168.178.127 'sudo systemctl start homeserver-backup && sudo journalctl -u homeserver-backup -n 30'
    ```
 
-Für den SMB-Zugang nutzt die Rolle die Zugangsdaten des Scanners (`scanner_smb_username`, `scanner_smb_password`). Fehler meldet zusätzlich der Alert `SystemdUnitFailed` (siehe [gotchas.md](gotchas.md#alerting)).
+Für den SMB-Zugang nutzt die Rolle die Zugangsdaten des Scanners (`scanner_smb_username`, `scanner_smb_password`). Fehler meldet zusätzlich der Alert `SystemdUnitFailed` (siehe [gotchas.md](gotchas.md#alerting)). Ist der Timer gar nicht aktiv, etwa weil das Passwort noch fehlt, meldet das `HostBackupNotScheduled`.
 
 ## Status prüfen
 
@@ -122,7 +122,7 @@ Das Skript ruft `document_exporter ../export --delete --no-progress-bar` auf und
 
 `paperless_backup_notify_url` (ntfy-kompatible URL, mit Token in den Vault) schickt bei Fehlern einen Push, mit `paperless_backup_notify_on_success: true` auch bei Erfolg. Default ist leer, dann wird nur geloggt.
 
-Die Metrik schreibt das Skript in den Textfile-Collector des NAS-node-exporters (`/opt/node-exporter/textfile/`). Ein Alert darauf würde auch einen Cron erkennen, der gar nicht mehr läuft. Eine solche Regel gibt es in [`vmrule-homeserver.yaml`](../argocd/apps/monitoring/templates/vmrule-homeserver.yaml) noch nicht; naheliegend wäre `time() - paperless_backup_last_success_timestamp_seconds{instance="ugreen-nas"} > 36 * 3600` plus ein `absent(...)`-Alert.
+Die Metrik schreibt das Skript in den Textfile-Collector des NAS-node-exporters (`/opt/node-exporter/textfile/`). Darauf liegen zwei Alerts in [`vmrule-homeserver.yaml`](../argocd/apps/monitoring/templates/vmrule-homeserver.yaml): `PaperlessBackupStale` (letzter Erfolg älter als 36 Stunden, erkennt auch einen Cron, der nicht mehr läuft) und `PaperlessBackupMetricMissing` (Exporter läuft, Metrik fehlt).
 
 ### Zweites Ziel
 

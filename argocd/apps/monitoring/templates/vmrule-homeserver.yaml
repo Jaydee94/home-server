@@ -321,6 +321,51 @@ spec:
               cAdvisor on the UGREEN NAS (192.168.178.118:18080) is down.
               Docker container metrics are missing.
 
+    # ── Backups ─────────────────────────────────────────────────────────────
+    - name: homeserver.backup
+      rules:
+        # The `backup` role skips itself while backup_restic_password is unset,
+        # and the playbook run stays green. A failing backup run is covered by
+        # SystemdUnitFailed; this catches a timer that does not exist or is off.
+        - alert: HostBackupNotScheduled
+          expr: >-
+            absent(node_systemd_unit_state{name="homeserver-backup.timer", state="active"} == 1)
+          for: 1h
+          labels:
+            severity: warning
+          annotations:
+            summary: "Nächtliches Server-Backup ist nicht eingerichtet"
+            description: >-
+              homeserver-backup.timer ist auf dem Home-Server nicht aktiv, der
+              Host hat kein laufendes Backup. Einrichtung: docs/26-backup.md.
+
+        - alert: PaperlessBackupStale
+          expr: >-
+            time() - paperless_backup_last_success_timestamp_seconds{instance="ugreen-nas"} > 36 * 3600
+          for: 15m
+          labels:
+            severity: critical
+          annotations:
+            summary: "Paperless-Backup ist älter als 36 Stunden"
+            description: >-
+              Der letzte erfolgreiche Lauf liegt mehr als 36 h zurück. Prüfe
+              /opt/paperless/backup.log auf der NAS.
+
+        # NAS or exporter down has its own alert, hence `unless`.
+        - alert: PaperlessBackupMetricMissing
+          expr: >-
+            up{job=~".*node-exporter", instance="ugreen-nas"} == 1
+            unless on (instance) paperless_backup_last_success_timestamp_seconds
+          for: 6h
+          labels:
+            severity: warning
+          annotations:
+            summary: "Paperless-Backup meldet keine Metrik"
+            description: >-
+              Der NAS-node-exporter läuft, liefert aber keinen Zeitpunkt des
+              letzten Paperless-Backups. Prüfe Cron und
+              /opt/node-exporter/textfile/paperless_backup.prom auf der NAS.
+
     # ── Pi-hole ──────────────────────────────────────────────────────────────
     - name: homeserver.pihole
       rules:
