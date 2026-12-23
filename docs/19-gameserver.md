@@ -219,7 +219,10 @@ der Tailscale-IP der VM, Port 26900, und dem Server-Passwort.
 
 Spielstände liegen in der VM unter `/opt/7dtd/data/Saves`. Die Seite Backups der [Gameserver-UI](20-gameserver-ui.md)
 packt sie per SSH als `tar.gz` auf den NAS-Share `//jays-ugreen/gameserver-data` (Ordner `backups/`), behält die
-sieben neuesten und spielt sie auch zurück. Das geht nur bei laufender VM. Das nächtliche restic-Backup des Hosts
+sieben neuesten und spielt sie auch zurück. Das geht nur bei laufender VM. Der CronJob `gameserver-ui-backup` löst
+dasselbe Backup täglich um 23:30 aus, also vor dem VM-Stopp am Donnerstag um 00:00; läuft die VM nicht, tut er nichts.
+Archive mit eigenem Namen (nicht `backup-<Zeitstempel>.tar.gz`) zählt und löscht die Aufbewahrung nicht. Um
+Mitternacht keinen Restore starten: Der Stopp-CronJob kennt die Sperre der UI nicht. Das nächtliche restic-Backup des Hosts
 lässt die OS-Disk der VM bewusst aus ([Backup](26-backup.md)).
 
 ## Fallstricke

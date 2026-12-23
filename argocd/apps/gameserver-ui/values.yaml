@@ -20,6 +20,14 @@ vm:
 victoriaMetrics:
   url: "http://vmsingle-monitoring-victoria-metrics-k8s-stack.monitoring.svc.cluster.local:8428"
 
+# Tägliches Backup der Spielstände auf die NAS (templates/backup-cronjob.yaml).
+# 23:30, damit es vor dem VM-Stopp am Donnerstag um 00:00 fertig ist
+# (argocd/apps/gameserver/values.yaml, schedule.stop).
+backupSchedule:
+  enabled: true
+  cron: "30 23 * * *"
+  timezone: Europe/Berlin
+
 # SealedSecret mit Login-Daten. Solange beide Werte leer sind, wird kein
 # Secret gerendert und das Deployment referenziert es optional (Pod startet,
 # Login schlägt fehl) — sealen gemäß docs/20-gameserver-ui.md.
