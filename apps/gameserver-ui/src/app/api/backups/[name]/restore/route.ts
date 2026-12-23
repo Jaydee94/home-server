@@ -40,6 +40,7 @@ async function restore(name: string) {
     const ssh = SshClient.fromEnv(status.ipAddress);
     const exec = (cmd: string) => ssh.exec(cmd, { timeoutMs: LONG_EXEC_TIMEOUT_MS });
     let movedAside = false;
+    let startError: unknown = null;
 
     try {
       await exec("sudo docker stop 7dtd-server");
@@ -75,7 +76,15 @@ async function restore(name: string) {
       // Server immer wieder starten, auch bei Fehler
       await exec("sudo docker start 7dtd-server").catch((e: unknown) => {
         console.error("[restore] docker start failed:", e);
+        startError = e;
       });
+    }
+
+    if (startError) {
+      return NextResponse.json(
+        { error: `Backup eingespielt, aber der Server startet nicht: ${String(startError)}` },
+        { status: 502 },
+      );
     }
 
     return NextResponse.json({ ok: true });

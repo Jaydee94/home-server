@@ -2,7 +2,7 @@
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Sidebar } from "./Sidebar";
-import { extractConfigValue } from "@/lib/config";
+import { parseProperties } from "@/lib/serverconfig";
 import styles from "./AppShell.module.css";
 
 export function AppShell({ children }: { children: React.ReactNode }) {
@@ -13,7 +13,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     fetch("/api/config").then((r) => (r.ok ? r.json() : null)).then((d) => {
-      if (d?.xml) setServerName(extractConfigValue(d.xml, "ServerName") ?? "7DTD Server");
+      if (d?.xml) setServerName(parseProperties(d.xml).find((p) => p.name === "ServerName")?.value ?? "7DTD Server");
     }).catch(() => {});
   }, []);
   // Mobiles Menü bei Seitenwechsel schließen: State beim Rendern anpassen statt im
