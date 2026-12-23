@@ -33,7 +33,7 @@ install: deps ## Provision the home server end-to-end.
 common: ## Run only the `common` role (base OS, firewall, packages).
 	ansible-playbook -i $(INVENTORY) $(PLAYBOOK) --tags common $(VAULT_OPTS)
 
-host-dns: ## Run only the `host_dns` role (retire dnsmasq, point host resolver at Pi-hole).
+host-dns: ## Run only the `host_dns` role (point host resolver at Pi-hole, open port 53).
 	ansible-playbook -i $(INVENTORY) $(PLAYBOOK) --tags host_dns $(VAULT_OPTS)
 
 tailscale: ## Run only the `tailscale` role (VPN).

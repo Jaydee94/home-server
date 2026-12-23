@@ -41,7 +41,7 @@ Das erste Play läuft gegen `homeservers` und führt die Rollen in dieser Reihen
 | Rolle | Make | Was sie tut |
 |---|---|---|
 | `common` | `make common` | Hostname, Zeitzone, Pakete und `dist-upgrade`, `unattended-upgrades`, chrony, Swap aus, Kernel-Module und sysctl für k3s, journald-Limit, SSH-Härtung, NIC-Tuning, UFW, optional feste IP, Reboot bei Bedarf, wöchentlicher Cleanup-Timer |
-| `host_dns` | `make host-dns` | entfernt dnsmasq, öffnet Port 53 für LAN und Tailnet, stellt `systemd-resolved` auf Pi-hole (`pihole_dns_ip`) mit dem Router als Fallback |
+| `host_dns` | `make host-dns` | öffnet Port 53 für LAN und Tailnet, stellt `systemd-resolved` auf Pi-hole (`pihole_dns_ip`) mit dem Router als Fallback |
 | `tailscale` | `make tailscale` | installiert Tailscale aus dem APT-Repo, meldet den Host mit `tailscale_auth_key` an und bietet `local_subnet` als Subnet-Route an |
 | `k3s` | `make k3s` | schreibt `/etc/rancher/k3s/config.yaml`, installiert k3s in `k3s_version`, kopiert die kubeconfig nach `~/.kube/config` des Ansible-Users, installiert Helm |
 | `argocd` | `make argocd` | installiert ArgoCD per Helm (NodePort 30080/30443), wendet die Bootstrap-Application und das Root-`ApplicationSet` an |
