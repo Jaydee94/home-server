@@ -12,6 +12,7 @@ MODE="{{ scanner_mode }}"
 SOURCE="{{ scanner_paper_source }}"
 TMP_DIR="{{ scanner_tmp_dir }}"
 CONSUME_DIR="{{ scanner_consume_mountpoint }}"
+FAILED_DIR="{{ scanner_failed_dir }}"
 
 # Load Gotify settings (GOTIFY_ENABLED, GOTIFY_URL, GOTIFY_TOKEN, ...).
 # File is 0640 root:scanner — readable for saned via the scanner group.
@@ -41,9 +42,21 @@ gotify_notify() {
 # so the ERR trap can include a meaningful Gotify message.
 FAIL_REASON="Unbekannter Fehler — siehe journalctl -t scanbd-scan."
 
+# Set once the PDF is complete, cleared once it is delivered. In between the
+# work dir holds the only digital copy.
+undelivered_pdf=""
+
 on_error() {
     local rc=$?
     local line=$1
+    if [ -n "${undelivered_pdf}" ]; then
+        if mv "${undelivered_pdf}" "${FAILED_DIR}/"; then
+            FAIL_REASON+=" PDF liegt auf dem Server: ${FAILED_DIR}/${undelivered_pdf##*/}"
+        else
+            KEEP_WORK_DIR=1
+            FAIL_REASON+=" PDF liegt auf dem Server: ${undelivered_pdf}"
+        fi
+    fi
     log_error "scan_to_pdf.sh failed (line ${line}, rc=${rc}): ${FAIL_REASON}"
     gotify_notify "❌ Scan fehlgeschlagen" \
         "${FAIL_REASON} (rc=${rc}, line=${line})" \
@@ -68,7 +81,9 @@ work_dir="$(mktemp -d "${TMP_DIR}/scan-${ts}-XXXXXX")"
 # PDF wird zuerst lokal gebaut; Auslieferung (API oder CIFS) danach.
 out_pdf="${work_dir}/scan-${ts}.pdf"
 
+KEEP_WORK_DIR=0
 cleanup() {
+    [ "${KEEP_WORK_DIR}" = "1" ] && return 0
     rm -rf "${work_dir}" 2>/dev/null || true
 }
 trap cleanup EXIT
@@ -132,6 +147,7 @@ done
 log_info "scan_to_pdf: assembling ${page_count} page(s) into ${out_pdf}"
 FAIL_REASON="PDF-Konvertierung fehlgeschlagen (ImageMagick policy.xml?)."
 convert "${pages[@]}" "${out_pdf}"
+undelivered_pdf="${out_pdf}"
 sync
 
 # --- Paperless API settings (PAPERLESS_API_ENABLED, PAPERLESS_URL, ...) ---
@@ -144,6 +160,7 @@ if [ "${PAPERLESS_API_ENABLED:-0}" = "1" ] && \
     FAIL_REASON="Paperless API-Upload fehlgeschlagen — Token gültig und ${PAPERLESS_URL}/api/ erreichbar?"
     http_code="$(curl -fsS \
         --connect-timeout "${PAPERLESS_API_TIMEOUT:-30}" \
+        --max-time 120 \
         -X POST "${PAPERLESS_URL%/}/api/documents/post_document/" \
         -H "Authorization: Token ${PAPERLESS_TOKEN}" \
         -F "document=@${out_pdf};type=application/pdf" \
@@ -153,7 +170,7 @@ if [ "${PAPERLESS_API_ENABLED:-0}" = "1" ] && \
     else
         FAIL_REASON="Paperless API-Upload: HTTP ${http_code} — Token gültig? ${PAPERLESS_URL}/api/ erreichbar?"
         log_error "scan_to_pdf: API upload failed with HTTP ${http_code}"
-        exit 1
+        false  # not `exit 1`: only a failing command reaches the ERR trap
     fi
 else
     final_pdf="${CONSUME_DIR}/scan-${ts}.pdf"
@@ -163,6 +180,7 @@ else
     sync
     log_info "scan_to_pdf: wrote ${final_pdf}"
 fi
+undelivered_pdf=""
 
 gotify_notify "✅ Scan erfolgreich" \
     "📄 ${out_pdf##*/} (${page_count} Seiten) → Paperless" \

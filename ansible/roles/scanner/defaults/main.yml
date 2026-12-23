@@ -19,6 +19,9 @@ scanner_smb_mount_options: >-
 # ---- Lokale Pfade -----------------------------------------
 scanner_tmp_dir: "/var/tmp/scanner"
 scanner_log_dir: "/var/log/scanner"
+# PDFs, deren Auslieferung an Paperless fehlschlug. Nicht unter /var/tmp, dort
+# räumt systemd-tmpfiles nach 30 Tagen auf.
+scanner_failed_dir: "/var/lib/scanner/failed"
 scanner_scripts_dir: "/usr/local/lib/scanner"
 
 # ---- SANE / scanbd ----------------------------------------
