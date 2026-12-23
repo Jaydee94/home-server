@@ -32,6 +32,9 @@ misconfigurations:
       - "argocd/apps/ntfy/templates/deployment.yaml"
       - "argocd/apps/paperless-ai/templates/deployment.yaml"
       - "argocd/apps/semaphore/templates/deployment.yaml"
+      - "argocd/apps/tubehaus/templates/deployment.yaml"
+      - "argocd/apps/webtrees/templates/deployment.yaml"
+      - "argocd/apps/webtrees/templates/mariadb.yaml"
   - id: KSV-0118
     statement: >-
       Baseline: pod or container runs with the default security context
