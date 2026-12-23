@@ -1,0 +1,89 @@
+{{- if .Values.stopSchedule.enabled }}
+---
+# Stoppt die 7DTD-VM. Liegt hier statt im Chart gameserver, weil der Stopp die Sperre
+# der UI beachten muss: Ein direkter Patch würde ein laufendes Backup oder einen
+# Restore mitten im tar abbrechen. Der Start braucht das nicht und bleibt dort.
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: gameserver-ui-stop
+  namespace: {{ .Release.Namespace }}
+spec:
+  schedule: {{ .Values.stopSchedule.cron | quote }}
+  timeZone: {{ .Values.stopSchedule.timezone | quote }}
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 1
+  failedJobsHistoryLimit: 1
+  jobTemplate:
+    spec:
+      backoffLimit: 0
+      template:
+        metadata:
+          labels: { app: gameserver-ui-stop }
+        spec:
+          # Darf die VM im Namespace gameserver patchen (templates/rbac.yaml).
+          serviceAccountName: gameserver-ui
+          restartPolicy: Never
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 10001
+            runAsGroup: 10001
+            seccompProfile:
+              type: RuntimeDefault
+          initContainers:
+            - name: wait-for-ui
+              image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
+              imagePullPolicy: {{ .Values.image.pullPolicy }}
+              command:
+                - node
+                - -e
+                - |
+{{ .Files.Get "files/ui.js" | indent 18 }}
+{{ .Files.Get "files/stop.js" | indent 18 }}
+              env:
+                - name: UI_URL
+                  value: "http://gameserver-ui.{{ .Release.Namespace }}.svc.cluster.local"
+                - name: ADMIN_PASSWORD
+                  valueFrom:
+                    secretKeyRef:
+                      name: {{ .Values.sealedSecret.secretName }}
+                      key: adminPassword
+              resources: &resources
+                requests:
+                  cpu: 10m
+                  memory: 64Mi
+                limits:
+                  cpu: 200m
+                  memory: 128Mi
+              securityContext: &securityContext
+                allowPrivilegeEscalation: false
+                readOnlyRootFilesystem: true
+                capabilities:
+                  drop: ["ALL"]
+          containers:
+            - name: kubectl
+              image: {{ .Values.stopSchedule.kubectlImage | quote }}
+              command:
+                - kubectl
+                - patch
+                - vm
+                - {{ .Values.vm.name }}
+                - -n
+                - {{ .Values.vm.namespace }}
+                - --type
+                - merge
+                - -p
+                - '{"spec":{"runStrategy":"Halted"}}'
+              env:
+                # Discovery-Cache von kubectl; das Root-Dateisystem ist read-only.
+                - name: HOME
+                  value: /tmp
+              resources: *resources
+              securityContext: *securityContext
+              volumeMounts:
+                - name: tmp
+                  mountPath: /tmp
+          volumes:
+            - name: tmp
+              emptyDir: {}
+{{- end }}

@@ -20,7 +20,7 @@ argocd/apps/kubevirt     virt-operator/-api/-controller/-handler, CDI
 argocd/apps/gameserver
   ├─ DataVolume 7dtd-os-disk    60 GiB (von Hand vergrößert), local-path, Ubuntu 22.04 Cloud-Image
   ├─ SealedSecret gameserver-cloudinit   komplette cloud-init-Userdata
-  ├─ CronJobs gameserver-start/-stop     patchen runStrategy
+  ├─ CronJob gameserver-start             patcht runStrategy
   └─ VirtualMachine 7dtd-server          4 Kerne, 10Gi RAM, feste MAC
        ├─ tailscaled (tag:gameserver)
        └─ Docker: vinanrra/7dtd-server, network_mode host
@@ -41,7 +41,7 @@ in der Vorlage unten.
 | `vm.runStrategy` | `Halted` | Startzustand; danach steuern CronJobs und UI, ArgoCD ignoriert das Feld |
 | `vm.cpu.cores` / `vm.memory.guest` | `4` / `10Gi` | Ressourcen der VM |
 | `dataVolume.size` | `40Gi` | Größe beim Import. Die Disk ist inzwischen auf 60 GiB vergrößert, siehe Fallstricke |
-| `schedule.start` / `schedule.stop` | `0 20 * * 3` / `0 0 * * 4` | Mittwoch 20:00 bis Donnerstag 00:00, `Europe/Berlin` |
+| `schedule.start` | `0 20 * * 3` | Mittwoch 20:00, `Europe/Berlin`. Den Stopp (Donnerstag 00:00) setzt `stopSchedule.cron` in `argocd/apps/gameserver-ui/values.yaml` |
 | `schedule.kubectlImage` | `rancher/kubectl:v1.36.2` | Image der CronJobs |
 | `sealedSecret.encryptedUserdata` | gesetzt | versiegelte cloud-init-Userdata |
 
@@ -220,10 +220,14 @@ der Tailscale-IP der VM, Port 26900, und dem Server-Passwort.
 Spielstände liegen in der VM unter `/opt/7dtd/data/Saves`. Die Seite Backups der [Gameserver-UI](20-gameserver-ui.md)
 packt sie per SSH als `tar.gz` auf den NAS-Share `//jays-ugreen/gameserver-data` (Ordner `backups/`), behält die
 sieben neuesten und spielt sie auch zurück. Das geht nur bei laufender VM. Der CronJob `gameserver-ui-backup` löst
-dasselbe Backup täglich um 23:30 aus, also vor dem VM-Stopp am Donnerstag um 00:00; läuft die VM nicht, tut er nichts.
-Archive mit eigenem Namen (nicht `backup-<Zeitstempel>.tar.gz`) zählt und löscht die Aufbewahrung nicht. Um
-Mitternacht keinen Restore starten: Der Stopp-CronJob kennt die Sperre der UI nicht. Das nächtliche restic-Backup des Hosts
-lässt die OS-Disk der VM bewusst aus ([Backup](26-backup.md)).
+dasselbe Backup täglich um 23:30 aus, also vor dem VM-Stopp; läuft die VM nicht, tut er nichts.
+Archive mit eigenem Namen (nicht `backup-<Zeitstempel>.tar.gz`) zählt und löscht die Aufbewahrung nicht.
+
+Der Stopp (`gameserver-ui-stop`) wartet bis zu zwei Stunden, solange Backup, Restore oder Neustart laufen. Ist die
+Sperre danach noch belegt, bleibt die VM an und der Job schlägt fehl. Ist die UI nicht erreichbar, stoppt er die VM
+direkt per `kubectl`.
+
+Das nächtliche restic-Backup des Hosts lässt die OS-Disk der VM bewusst aus ([Backup](26-backup.md)).
 
 ## Fallstricke
 

@@ -12,14 +12,15 @@ spec:
   schedule: {{ .Values.backupSchedule.cron | quote }}
   timeZone: {{ .Values.backupSchedule.timezone | quote }}
   concurrencyPolicy: Forbid
-  # Verpasste Läufe nicht nachholen: Nach dem VM-Stopp um 00:00 ist es zu spät.
+  # Verpasste Läufe nicht nachholen: Nach dem VM-Stopp ist es zu spät.
   startingDeadlineSeconds: 300
   successfulJobsHistoryLimit: 1
   failedJobsHistoryLimit: 1
   jobTemplate:
     spec:
-      backoffLimit: 2
-      activeDeadlineSeconds: 3600
+      # Wiederholungen macht files/backup.js selbst.
+      backoffLimit: 0
+      activeDeadlineSeconds: 7200
       template:
         metadata:
           labels: { app: gameserver-ui-backup }
@@ -41,6 +42,7 @@ spec:
                 - node
                 - -e
                 - |
+{{ .Files.Get "files/ui.js" | indent 18 }}
 {{ .Files.Get "files/backup.js" | indent 18 }}
               env:
                 - name: UI_URL
