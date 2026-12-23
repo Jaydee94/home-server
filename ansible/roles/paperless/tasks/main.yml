@@ -16,13 +16,7 @@
 
 # Docker is NOT installed by default: the UGREEN NAS already runs Docker
 # (data-root on /volume1/@docker). The role only verifies that the Compose v2
-# plugin is usable and fails early with a clear message otherwise. Set
-# paperless_install_docker: true only for a plain Debian/Ubuntu host without
-# Docker — see tasks/install_docker.yml.
-- name: Install Docker Engine (opt-in, plain Debian/Ubuntu hosts only)
-  ansible.builtin.include_tasks: install_docker.yml
-  when: paperless_install_docker | bool
-
+# plugin is usable and fails early with a clear message otherwise.
 - name: Pre-flight — check that Docker Compose v2 is available
   ansible.builtin.command: docker compose version
   register: paperless_compose_preflight
@@ -37,8 +31,7 @@
     fail_msg: >-
       `docker compose version` failed on {{ inventory_hostname }}:
       {{ paperless_compose_preflight.msg | default(paperless_compose_preflight.stderr | default('')) }}
-      Install/enable Docker on the host or set paperless_install_docker: true
-      on a plain Debian/Ubuntu host.
+      Install/enable Docker with the Compose v2 plugin on the host.
     quiet: true
 
 - name: Ensure group exists

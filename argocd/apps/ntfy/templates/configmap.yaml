@@ -5,7 +5,7 @@ metadata:
   name: ntfy-config
   namespace: {{ .Release.Namespace }}
   labels:
-    {{- include "ntfy.labels" . | nindent 4 }}
+    {{- include "common.labels" . | nindent 4 }}
 data:
   server.yml: |
     base-url: {{ .Values.config.baseUrl | quote }}

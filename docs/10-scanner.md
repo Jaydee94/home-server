@@ -23,7 +23,7 @@ scan_to_pdf.sh: scanimage (ADF Duplex, TIFF) ─> mogrify/convert ─> PDF
 
 scanbd hält das USB-Interface exklusiv. Deshalb setzt `scan_button.sh` nur ein Flag, und der eigentliche Scan läuft außerhalb von scanbd in `scanner-trigger.service`.
 
-Die Rolle installiert SANE, scanbd, ImageMagick und `cifs-utils`. Sie legt die Gruppe `scanner` an (mit `saned` als Mitglied) und vergibt das USB-Gerät per udev-Regel an diese Gruppe (`MODE=0660`). scanbd läuft als `saned:scanner` in einer gehärteten systemd-Unit (`ProtectSystem=strict`, `MemoryDenyWriteExecute=true` u. a.). Außerdem gibt die Rolle in `/etc/ImageMagick-7/policy.xml` das Schreiben von PDF und TIFF frei. Ein Fehler im Skript schreibt einen Marker `scan-FAILED-<ts>.failed` ins Consume-Verzeichnis.
+Die Rolle installiert SANE, scanbd, ImageMagick und `cifs-utils`. Sie legt die Gruppe `scanner` an (mit `saned` als Mitglied) und vergibt das USB-Gerät per udev-Regel an diese Gruppe (`MODE=0660`). scanbd läuft als `saned:scanner` in einer gehärteten systemd-Unit (`ProtectSystem=strict`, `MemoryDenyWriteExecute=true` u. a.). Außerdem gibt die Rolle in `/etc/ImageMagick-7/policy.xml` das Schreiben von PDF und TIFF frei. Ein Fehler im Skript schreibt einen Marker `scan-FAILED-<ts>.failed` ins Consume-Verzeichnis. Schlägt nur die Auslieferung fehl (NAS aus, Token ungültig), bleibt das fertige PDF auf dem Server in `/var/lib/scanner/failed`; der Gotify-Push nennt den Pfad. Diese Dateien von Hand in Paperless hochladen und danach löschen, das räumt niemand automatisch auf.
 
 Der CIFS-Mount (`_netdev,nofail,x-systemd.automount`) blockiert den Boot nicht, wenn die NAS offline ist. `scanner-healthcheck.timer` prüft stündlich Mount und USB-Gerät und startet bei fehlendem Mount die Automount-Unit neu.
 

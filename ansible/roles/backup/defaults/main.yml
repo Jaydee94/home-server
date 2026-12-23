@@ -43,8 +43,8 @@ backup_paths:
   - /etc/semaphore-secrets
 
 # restic --exclude patterns. Defaults skip data that is large and rebuildable:
-# the 7DTD VM OS disk (re-imported from the cloud image; save games live on
-# the NAS already) and SABnzbd's incomplete-downloads scratch volume.
+# the 7DTD VM OS disk (re-imported from the cloud image; the save games on it
+# are copied to the NAS by the gameserver-ui-backup CronJob) and SABnzbd's incomplete-downloads scratch volume.
 backup_excludes:
   - "/var/lib/rancher/k3s/storage/*_gameserver_7dtd-os-disk"
   - "/var/lib/rancher/k3s/storage/*_media_sabnzbd-incomplete"

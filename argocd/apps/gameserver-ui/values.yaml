@@ -20,6 +20,22 @@ vm:
 victoriaMetrics:
   url: "http://vmsingle-monitoring-victoria-metrics-k8s-stack.monitoring.svc.cluster.local:8428"
 
+# Tägliches Backup der Spielstände auf die NAS (templates/backup-cronjob.yaml).
+# 23:30, vor dem VM-Stopp. Dauert es länger, wartet stopSchedule darauf.
+backupSchedule:
+  enabled: true
+  cron: "30 23 * * *"
+  timezone: Europe/Berlin
+
+# VM-Stopp nach der Mittwochs-Session (templates/stop-cronjob.yaml). Den Start um
+# 20:00 macht der Chart gameserver (schedule.start).
+stopSchedule:
+  enabled: true
+  cron: "0 0 * * 4"   # Donnerstag 00:00 (= Mittwoch Mitternacht)
+  timezone: Europe/Berlin
+  # renovate: datasource=docker depName=rancher/kubectl
+  kubectlImage: "rancher/kubectl:v1.36.2"
+
 # SealedSecret mit Login-Daten. Solange beide Werte leer sind, wird kein
 # Secret gerendert und das Deployment referenziert es optional (Pod startet,
 # Login schlägt fehl) — sealen gemäß docs/20-gameserver-ui.md.

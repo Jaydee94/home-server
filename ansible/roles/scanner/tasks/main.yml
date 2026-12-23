@@ -134,6 +134,14 @@
     group: "{{ scanner_systemd_group }}"
     mode: "0750"
 
+- name: Create directory for undelivered scans
+  ansible.builtin.file:
+    path: "{{ scanner_failed_dir }}"
+    state: directory
+    owner: root
+    group: "{{ scanner_systemd_group }}"
+    mode: "0770"
+
 - name: Create Paperless consume mountpoint
   ansible.builtin.file:
     path: "{{ scanner_consume_mountpoint }}"

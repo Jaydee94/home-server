@@ -9,7 +9,7 @@ Ein Teil der App-Namespaces nimmt eingehenden Traffic nur noch aus dem eigenen N
 
 ## Muster: Namespace-Isolation
 
-`media`, `paperless-ai` und `webtrees` rendern die Policy über das Library-Chart, die anderen Apps haben eine eigene Kopie mit demselben Inhalt:
+`gotify`, `media`, `ntfy`, `paperless-ai`, `semaphore` und `webtrees` rendern die Policy über das Library-Chart, die anderen Apps haben eine eigene Kopie mit demselben Inhalt:
 
 ```text
 {{ include "common.networkpolicy.isolation" (dict "root" $ "name" "media" "namespaces" (list "monitoring" "homepage")) }}

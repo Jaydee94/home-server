@@ -18,3 +18,7 @@ sources:
   - https://github.com/semaphoreui/semaphore
 maintainers:
   - name: home-server-admin
+dependencies:
+  - name: common
+    version: 0.1.0
+    repository: file://../../lib/common

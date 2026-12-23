@@ -10,7 +10,6 @@ portainer_agent_port: 8002
 # ---- Paperless-NGX ------------------------------------------
 paperless_base_dir: /opt/paperless
 paperless_http_port: 8000
-paperless_ai_enabled: false
 
 paperless_admin_user: admin
 paperless_admin_email: admin@example.com

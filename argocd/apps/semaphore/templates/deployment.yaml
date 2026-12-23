@@ -1,21 +1,21 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: {{ include "semaphore.fullname" . }}
+  name: {{ include "common.fullname" . }}
   namespace: {{ .Release.Namespace }}
   labels:
-    {{- include "semaphore.labels" . | nindent 4 }}
+    {{- include "common.labels" . | nindent 4 }}
 spec:
   replicas: {{ .Values.replicaCount }}
   strategy:
     type: Recreate
   selector:
     matchLabels:
-      {{- include "semaphore.selectorLabels" . | nindent 6 }}
+      {{- include "common.selectorLabels" . | nindent 6 }}
   template:
     metadata:
       labels:
-        {{- include "semaphore.selectorLabels" . | nindent 8 }}
+        {{- include "common.selectorLabels" . | nindent 8 }}
     spec:
       # Kubernetes injects SEMAPHORE_PORT=tcp://... for the in-namespace
       # Service, which Semaphore mistakes for its own Port config and panics.
@@ -167,7 +167,7 @@ spec:
         - name: data
           {{- if .Values.persistence.enabled }}
           persistentVolumeClaim:
-            claimName: {{ include "semaphore.fullname" . }}-data
+            claimName: {{ include "common.fullname" . }}-data
           {{- else }}
           emptyDir: {}
           {{- end }}

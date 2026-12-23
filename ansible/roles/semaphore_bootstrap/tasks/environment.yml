@@ -44,7 +44,7 @@
       {{
         {
           'name': env_spec.name,
-          'semaphore_bootstrap_project_id': semaphore_bootstrap_project_id | int,
+          'project_id': semaphore_bootstrap_project_id | int,
           'json': env_spec.json | default('{}'),
           'env': env_spec.env | to_json,
           'secrets': [],
@@ -65,7 +65,7 @@
         {
           'id': semaphore_bootstrap_environment_id | int,
           'name': env_spec.name,
-          'semaphore_bootstrap_project_id': semaphore_bootstrap_project_id | int,
+          'project_id': semaphore_bootstrap_project_id | int,
           'json': env_spec.json | default('{}'),
           'env': env_spec.env | to_json,
           'secrets': [],
