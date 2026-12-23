@@ -42,11 +42,11 @@
       {{
         {
           'name': inventory_spec.name,
-          'semaphore_bootstrap_project_id': semaphore_bootstrap_project_id | int,
+          'project_id': semaphore_bootstrap_project_id | int,
           'inventory': inventory_spec.content,
           'ssh_key_id': semaphore_bootstrap_project_key_map[inventory_spec.ssh_key] | int,
           'become_key_id': none,
-          'semaphore_bootstrap_repository_id': none,
+          'repository_id': none,
           'type': inventory_spec.type | default('static'),
         }
       }}
@@ -68,11 +68,11 @@
         {
           'id': semaphore_bootstrap_inventory_id | int,
           'name': inventory_spec.name,
-          'semaphore_bootstrap_project_id': semaphore_bootstrap_project_id | int,
+          'project_id': semaphore_bootstrap_project_id | int,
           'inventory': inventory_spec.content,
           'ssh_key_id': semaphore_bootstrap_project_key_map[inventory_spec.ssh_key] | int,
           'become_key_id': none,
-          'semaphore_bootstrap_repository_id': none,
+          'repository_id': none,
           'type': inventory_spec.type | default('static'),
         }
       }}
