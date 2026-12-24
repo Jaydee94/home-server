@@ -33,8 +33,13 @@ Grenzen:
 1. Repository-Passwort erzeugen, außerhalb des Servers ablegen (Passwortmanager) und als `backup_restic_password` vault-verschlüsselt in `ansible/group_vars/all.yml` eintragen. Ohne diese Variable überspringt die Rolle alles; in `all.yml` steht der Block derzeit auskommentiert.
 
    ```bash
-   ansible-vault encrypt_string "$(openssl rand -base64 32)" --name 'backup_restic_password'
+   PW="$(openssl rand -base64 32)"
+   echo "$PW"    # jetzt in den Passwortmanager kopieren
+   ansible-vault encrypt_string "$PW" --name 'backup_restic_password'
+   unset PW
    ```
+
+   Dasselbe Vault-Passwort wie für die übrigen Werte verwenden, sonst scheitert der tägliche Semaphore-Lauf.
 
 2. Optional `backup_ntfy_url` setzen (volle Topic-URL), damit Fehler als Push ankommen.
 3. Ausrollen und einmal von Hand starten:
@@ -44,7 +49,7 @@ Grenzen:
    ssh jaydee@192.168.178.127 'sudo systemctl start homeserver-backup && sudo journalctl -u homeserver-backup -n 30'
    ```
 
-Für den SMB-Zugang nutzt die Rolle die Zugangsdaten des Scanners (`scanner_smb_username`, `scanner_smb_password`). Fehler meldet zusätzlich der Alert `SystemdUnitFailed` (siehe [gotchas.md](gotchas.md#alerting)). Ist der Timer gar nicht aktiv, etwa weil das Passwort noch fehlt, meldet das `HostBackupNotScheduled`.
+Für den SMB-Zugang nutzt die Rolle `backup_smb_username` und `backup_smb_password` aus `all.yml`. Fehler meldet zusätzlich der Alert `SystemdUnitFailed` (siehe [gotchas.md](gotchas.md#alerting)). Ist der Timer gar nicht aktiv, etwa weil das Passwort noch fehlt, meldet das `HostBackupNotScheduled`.
 
 ## Status prüfen
 

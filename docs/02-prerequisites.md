@@ -52,8 +52,8 @@ ansible-vault encrypt_string 'tskey-auth-...' --name 'tailscale_auth_key'
 |---|---|
 | `tailscale_auth_key` | Rolle `tailscale` |
 | `semaphore_vault_password` | Rolle `semaphore_bootstrap` |
-| `scanner_smb_password`, `scanner_gotify_token`, `scanner_paperless_api_token` | Rolle `scanner` (Tokens nur, wenn Gotify bzw. Paperless-API aktiv sind) |
-| `backup_restic_password` | Rolle `backup`, ohne den Wert wird sie übersprungen ([Backup](26-backup.md)) |
+| `scanner_paperless_api_token`, `scanner_gotify_token` | Rolle `scanner` (Gotify-Token nur, wenn Gotify aktiv ist) |
+| `backup_restic_password`, `backup_smb_password` | Rolle `backup`, ohne `backup_restic_password` wird sie übersprungen ([Backup](26-backup.md)) |
 | `vault_nas_become_password`, `vault_portainer_admin_password` | NAS-Playbook (`make nas`) |
 
 ## Prüfen vor dem ersten Lauf

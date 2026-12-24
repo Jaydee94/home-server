@@ -1,8 +1,6 @@
 # ANSIBLE MANAGED — scanner role
 [Unit]
 Description=SANE scanner button events daemon
-After=remote-fs.target
-Wants=remote-fs.target
 
 [Service]
 Type=forking
@@ -15,7 +13,7 @@ NoNewPrivileges=true
 ProtectSystem=strict
 ProtectHome=true
 PrivateDevices=false
-ReadWritePaths={{ scanner_consume_mountpoint }} {{ scanner_tmp_dir }} {{ scanner_log_dir }} /run
+ReadWritePaths={{ scanner_tmp_dir }} {{ scanner_log_dir }} /run
 CapabilityBoundingSet=CAP_CHOWN CAP_SETUID CAP_SETGID
 RestrictAddressFamilies=AF_UNIX AF_NETLINK
 RestrictNamespaces=true
