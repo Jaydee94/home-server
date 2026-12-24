@@ -11,7 +11,7 @@
     that: "semaphore_bootstrap_vault_password | length > 0"
     fail_msg: >-
       semaphore_bootstrap_vault_password is empty. This repo uses vault-encrypted secrets
-      (tailscale_auth_key, scanner_smb_password, etc.) — Semaphore cannot decrypt
+      (tailscale_auth_key, backup_smb_password, etc.) — Semaphore cannot decrypt
       them without a vault password. Set semaphore_bootstrap_vault_password in
       group_vars/all.yml (ansible-vault encrypted).
 

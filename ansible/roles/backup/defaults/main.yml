@@ -19,8 +19,6 @@
 # The whole share is mounted root-only; the restic repo lives in a subfolder
 # so the role can create it without touching the NAS by hand.
 backup_smb_share: "//192.168.178.118/personal_folder"
-backup_smb_username: "{{ scanner_smb_username }}"
-backup_smb_password: "{{ scanner_smb_password }}"
 backup_smb_credentials_path: "/etc/cifs-credentials/backup"
 backup_mountpoint: "/mnt/nas-backup"
 backup_smb_mount_options: >-

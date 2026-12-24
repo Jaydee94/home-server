@@ -15,7 +15,7 @@ export async function GET() {
     const vm = process.env.VM_NAME ?? "7dtd-server";
 
     const [cpuRes, memRes, memTotalRes] = await Promise.all([
-      query(`rate(kubevirt_vmi_vcpu_seconds_total%7Bname%3D%22${vm}%22%7D%5B5m%5D)*100`),
+      query(`avg(rate(kubevirt_vmi_vcpu_seconds_total%7Bname%3D%22${vm}%22%7D%5B5m%5D))*100`),
       query(`kubevirt_vmi_memory_resident_bytes%7Bname%3D%22${vm}%22%7D`),
       query(`kubevirt_vm_resource_requests%7Bname%3D%22${vm}%22%2Cresource%3D%22memory%22%2Csource%3D%22guest%22%7D`),
     ]);

@@ -64,7 +64,7 @@ ansible-playbook -i ansible/inventory/hosts.yml ansible/site.yml --skip-tags sca
 ```
 
 > [!NOTE]
-> Die Rolle `scanner` bricht ab, wenn `scanner_usb_product_id` oder `scanner_smb_password` fehlen. Ohne Scanner läuft die Installation mit `--skip-tags scanner`.
+> Die Rolle `scanner` bricht ab, wenn `scanner_usb_product_id`, URL oder Token der Paperless-API fehlen. Ohne Scanner läuft die Installation mit `--skip-tags scanner`.
 
 Beim Erstlauf gibt es Pi-hole noch nicht. Der Host löst dann über den Router auf, bis ArgoCD die App `pihole` ausgerollt hat. Hat ArgoCD die App `semaphore` beim ersten Lauf noch nicht synchronisiert, schlägt `semaphore_bootstrap` fehl. Dann später `make semaphore-bootstrap` nachholen.
 

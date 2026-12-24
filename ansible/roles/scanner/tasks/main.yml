@@ -1,12 +1,12 @@
 ---
 # ============================================================
-# scanner role — Fujitsu USB scanner + scanbd + SMB consume mount
+# scanner role — Fujitsu USB scanner + scanbd + Paperless upload
 # ============================================================
 # Documentation: docs/10-scanner.md
 #
 # The scanner sits directly on the home-server via USB. scanbd listens
-# on the hardware button, scans through the ADF, builds a PDF and drops
-# it into a CIFS mount of the UGREEN NAS where Paperless-NGX picks it up.
+# on the hardware button, scans through the ADF, builds a PDF and uploads
+# it into Paperless-NGX on the UGREEN NAS via its REST API.
 # ============================================================
 
 # ---- Pre-flight -------------------------------------------
@@ -18,14 +18,6 @@
       scanner_usb_product_id in ansible/group_vars/all.yml. See
       docs/10-scanner.md for the full procedure.
   when: scanner_usb_product_id | default('') | length == 0
-
-- name: Pre-flight — scanner_smb_password must be defined
-  ansible.builtin.fail:
-    msg: >-
-      scanner_smb_password is not defined. Vault-encrypt it with
-      `ansible-vault encrypt_string '...' --name 'scanner_smb_password'`
-      and paste the resulting !vault block into ansible/group_vars/all.yml.
-  when: scanner_smb_password is not defined or (scanner_smb_password | length == 0)
 
 - name: Pre-flight — Gotify URL + token must be set when notifications are enabled
   ansible.builtin.fail:
@@ -39,18 +31,16 @@
     - scanner_gotify_enabled | bool
     - (scanner_gotify_url | length == 0) or (scanner_gotify_token | length == 0)
 
-- name: Pre-flight — Paperless API URL + token must be set when API upload is enabled
+- name: Pre-flight — Paperless API URL + token must be set
   ansible.builtin.fail:
     msg: >-
-      scanner_paperless_api_enabled is true but scanner_paperless_api_url or
-      scanner_paperless_api_token is empty. Generate a token in the Paperless-NGX
+      scanner_paperless_api_url or scanner_paperless_api_token is empty. Generate a token in the Paperless-NGX
       UI (Settings → API Token → Create), then vault-encrypt it with
       `ansible-vault encrypt_string '<token>' --name 'scanner_paperless_api_token'`
       and set scanner_paperless_api_url (e.g. "http://192.168.178.118:8000") in
       ansible/group_vars/all.yml.
-  when:
-    - scanner_paperless_api_enabled | bool
-    - (scanner_paperless_api_url | length == 0) or (scanner_paperless_api_token | length == 0)
+  when: >-
+    (scanner_paperless_api_url | length == 0) or (scanner_paperless_api_token | length == 0)
 
 # ---- Packages ---------------------------------------------
 - name: Install scanner packages
@@ -60,7 +50,6 @@
       - sane-utils
       - scanbd
       - imagemagick
-      - cifs-utils
       - bc
       - util-linux
       - usbutils
@@ -102,14 +91,6 @@
     append: true
 
 # ---- Directories ------------------------------------------
-- name: Create CIFS credentials directory
-  ansible.builtin.file:
-    path: "{{ scanner_smb_credentials_path | dirname }}"
-    state: directory
-    owner: root
-    group: root
-    mode: "0700"
-
 - name: Create scanner script directory
   ansible.builtin.file:
     path: "{{ scanner_scripts_dir }}"
@@ -142,14 +123,6 @@
     group: "{{ scanner_systemd_group }}"
     mode: "0770"
 
-- name: Create Paperless consume mountpoint
-  ansible.builtin.file:
-    path: "{{ scanner_consume_mountpoint }}"
-    state: directory
-    owner: root
-    group: "{{ scanner_systemd_group }}"
-    mode: "0755"
-
 - name: Create scanner config directory
   ansible.builtin.file:
     path: "{{ scanner_gotify_env_dir }}"
@@ -175,24 +148,6 @@
     group: "{{ scanner_systemd_group }}"
     mode: "0640"
   no_log: true
-
-# ---- SMB credentials + mount ------------------------------
-- name: Deploy SMB credentials file
-  ansible.builtin.template:
-    src: smb-credentials.j2
-    dest: "{{ scanner_smb_credentials_path }}"
-    owner: root
-    group: root
-    mode: "0600"
-  no_log: true
-
-- name: Mount Paperless consume share (CIFS)
-  ansible.posix.mount:
-    state: mounted
-    fstype: cifs
-    src: "{{ scanner_smb_share }}"
-    path: "{{ scanner_consume_mountpoint }}"
-    opts: "credentials={{ scanner_smb_credentials_path }},{{ scanner_smb_mount_options }}"
 
 # ---- SANE / scanbd configuration --------------------------
 - name: Deploy SANE dll.conf
@@ -297,6 +252,18 @@
 
 - name: Flush handlers before starting units
   ansible.builtin.meta: flush_handlers
+
+# Clean-up of the former CIFS upload path. After the handler flush: the old
+# scanbd unit fails to start without the mountpoint (ReadWritePaths).
+- name: Remove the former Paperless consume mount
+  ansible.posix.mount:
+    path: /mnt/paperless-consume
+    state: absent
+
+- name: Remove the former CIFS credentials
+  ansible.builtin.file:
+    path: /etc/cifs-credentials/paperless
+    state: absent
 
 - name: Enable and start scanbd
   ansible.builtin.systemd:
