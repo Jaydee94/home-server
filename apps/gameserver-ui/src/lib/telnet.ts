@@ -13,7 +13,7 @@ export interface Player {
 export function parseLp(output: string): Player[] {
   const players: Player[] = [];
   // Format seit 7DTD 2.x: "N. id=X, Name, pos=..., ..., health=H, ..., level=L, ..., ping=P"
-  const lineRe = /^\d+\.\s+id=(\d+),\s*([^,]+),\s+pos=.+?health=(\d+),.+?level=(\d+),.+?ping=(\d+)/;
+  const lineRe = /^\d+\.\s+id=(\d+),\s*(.+?),\s+pos=.+?health=(\d+),.+?level=(\d+),.+?ping=(\d+)/;
   for (const line of output.split("\n")) {
     const m = line.match(lineRe);
     if (m) {
@@ -48,13 +48,15 @@ function escapeRegExp(s: string): string {
   return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }
 
+const markerPattern = (command: string) => `Executing command '${escapeRegExp(command)}' by Telnet`;
+
 // 7DTD protokolliert "… INF Executing command '<cmd>' by Telnet from …" direkt vor
 // dem eigentlichen Befehlsergebnis. Alles davor (Verbindungs-Banner ohne Zeitstempel
 // wie "… to end session.", Broadcast-History älterer Verbindungen) ist Rauschen und
 // wird abgeschnitten; der letzte Marker gewinnt (unsere eigene Ausführung). Fehlt der
 // Marker, fällt die Funktion auf reines Log-Filtern zurück.
 export function extractCommandOutput(raw: string, command: string): string {
-  const marker = new RegExp(`Executing command '${escapeRegExp(command)}' by Telnet`);
+  const marker = new RegExp(markerPattern(command));
   const lines = raw.split("\n");
   let start = -1;
   for (let i = lines.length - 1; i >= 0; i--) {
@@ -64,27 +66,38 @@ export function extractCommandOutput(raw: string, command: string): string {
   return body.filter((line) => !SERVER_LOG_LINE.test(line)).join("\n").trim();
 }
 
+// saveworld antwortet erst, wenn die Welt geschrieben ist; bei großen Welten dauert das.
+const SAVEWORLD_TIMEOUT_MS = 60_000;
+
 export async function telnetCommand(ssh: SshClient, opts: TelnetOptions, command: string): Promise<string> {
-  const { port, password, timeoutMs = 10000 } = opts;
+  const isSaveworld = command === "saveworld";
+  const { port, password, timeoutMs = isSaveworld ? SAVEWORLD_TIMEOUT_MS : 10000 } = opts;
   const { channel, close } = await ssh.forwardOut(port);
   return new Promise((resolve, reject) => {
     let buf = "";
     let authed = false;
     let result: string | null = null;
     let settled = false;
+    let markersSeen = 0;
 
     const settle = (fn: () => void) => {
       if (settled) return;
       settled = true;
       clearTimeout(timer);
+      clearTimeout(outputTimer);
       clearTimeout(exitTimer);
       close();
       fn();
     };
     const timer = setTimeout(() => {
       channel.destroy();
+      if (isSaveworld && result === null && markersSeen > 0) {
+        console.warn(`[telnet] saveworld ohne "World saved" nach ${timeoutMs} ms — mache weiter`);
+        result = extractCommandOutput(buf, command);
+      }
       settle(() => (result !== null ? resolve(result) : reject(new Error("Telnet timeout"))));
     }, timeoutMs);
+    let outputTimer: ReturnType<typeof setTimeout>;
     let exitTimer: ReturnType<typeof setTimeout>;
 
     channel.setEncoding("utf8");
@@ -101,13 +114,19 @@ export async function telnetCommand(ssh: SshClient, opts: TelnetOptions, command
         channel.write(command + "\r\n");
         return;
       }
-      if (authed && result === null && buf.includes("\n")) {
+      if (authed && result === null) {
+        // Fremde Log-Zeilen und Marker aus der History können vor der eigenen Antwort
+        // kommen: erst ab dem Marker warten, und mit jedem weiteren Marker neu.
+        const markers = buf.match(new RegExp(markerPattern(command), "g"))?.length ?? 0;
+        if (markers === 0 || (markers === markersSeen && !isSaveworld)) return;
+        markersSeen = markers;
+        if (isSaveworld && !/World saved/i.test(extractCommandOutput(buf, command))) return;
         // Kurz auf den vollständigen Output warten, dann per 7DTD-`exit` sauber
         // abmelden: der Server schließt den Socket selbst und sein Writer-Thread
         // endet ohne den "socket has been shut down"-IOException, den ein abruptes
         // channel.destroy() auslöst.
-        setTimeout(() => {
-          if (result !== null) return;
+        clearTimeout(outputTimer);
+        outputTimer = setTimeout(() => {
           result = extractCommandOutput(buf, command);
           channel.end("exit\r\n");
           // Fallback, falls der Server nach `exit` nicht zeitnah schließt.

@@ -67,7 +67,7 @@ describe("POST /api/backups/[name]/restore", () => {
     expect(res.status).toBe(502);
     expect((await res.json()).error).toContain("tar xzf");
     const cmds = exec.mock.calls.map((c) => c[0] as string);
-    expect(cmds.at(-2)).toContain("mv /opt/7dtd/data/Saves.pre-restore /opt/7dtd/data/Saves");
+    expect(cmds.at(-2)).toContain("mv /opt/7dtd/data/Saves.restore-laeuft /opt/7dtd/data/Saves");
     expect(cmds.at(-1)).toBe("sudo docker start 7dtd-server");
   });
 });

@@ -16,6 +16,12 @@ describe("parseLp", () => {
     expect(players[1]).toEqual({ name: "Greta", id: "172", health: 80, level: 3, ping: 5, crossId: "EOS_def456" });
   });
 
+  it("erkennt Spieler mit Komma im Namen", () => {
+    const out =
+      "0. id=171, Bob, the 2nd, pos=(100.0, 64.0, 200.0), rot=(0.0, 0.0, 0.0), remote=True, health=100, deaths=0, zombies=5, players=0, score=0, level=1, pltfmid=Steam_1, crossid=EOS_abc123, ip=127.0.0.1, ping=0";
+    expect(parseLp(out).map((p) => p.name)).toEqual(["Bob, the 2nd"]);
+  });
+
   it("gibt leeres Array zurück wenn keine Spieler online", () => {
     expect(parseLp("Total of 0 in the game")).toEqual([]);
   });
@@ -108,6 +114,74 @@ describe("telnetCommand", () => {
     const result = await promise;
     expect(result).toBe("Day 2, 05:53");
     expect(close).toHaveBeenCalled();
+  });
+});
+
+describe("telnetCommand: Warten auf die eigene Antwort", () => {
+  afterEach(() => vi.useRealTimers());
+
+  const NOISE = "2026-06-12T07:36:06 475.000 INF Time: 5.00m FPS: 30\n";
+  const marker = (cmd: string) => `2026-06-12T07:36:07 476.342 INF Executing command '${cmd}' by Telnet from 127.0.0.1:1\n`;
+
+  async function start(command: string) {
+    vi.useFakeTimers();
+    const channel = new FakeChannel();
+    const { ssh } = fakeSsh(channel);
+    const promise = telnetCommand(ssh, { port: 8081, password: "" }, command);
+    promise.catch(() => undefined);
+    await vi.advanceTimersByTimeAsync(0);
+    channel.emit("data", "Logon successful");
+    return { channel, promise };
+  }
+
+  it("wertet eine fremde Log-Zeile vor der Antwort nicht als leeres Ergebnis", async () => {
+    const { channel, promise } = await start("lp");
+    channel.emit("data", NOISE);
+    await vi.advanceTimersByTimeAsync(1000);
+    expect(channel.ended).toEqual([]);
+
+    channel.emit("data", marker("lp") + "Total of 1 in the game\n");
+    await vi.advanceTimersByTimeAsync(300);
+    await expect(promise).resolves.toBe("Total of 1 in the game");
+  });
+
+  it("wartet nach einem Marker aus der Log-History auf den eigenen", async () => {
+    const { channel, promise } = await start("lp");
+    channel.emit("data", marker("lp") + "Total of 0 in the game\n");
+    await vi.advanceTimersByTimeAsync(200);
+    channel.emit("data", marker("lp"));
+    await vi.advanceTimersByTimeAsync(200);
+    channel.emit("data", "Total of 1 in the game\n");
+    await vi.advanceTimersByTimeAsync(100);
+    await expect(promise).resolves.toBe("Total of 1 in the game");
+  });
+
+  it("schlägt fehl, wenn der Server den Befehl nie bestätigt", async () => {
+    const { channel, promise } = await start("lp");
+    channel.emit("data", NOISE);
+    await vi.advanceTimersByTimeAsync(10_000);
+    await expect(promise).rejects.toThrow("Telnet timeout");
+  });
+
+  it("wartet bei saveworld auf 'World saved'", async () => {
+    const { channel, promise } = await start("saveworld");
+    channel.emit("data", marker("saveworld"));
+    await vi.advanceTimersByTimeAsync(15_000);
+    expect(channel.ended).toEqual([]);
+
+    channel.emit("data", "World saved\n");
+    await vi.advanceTimersByTimeAsync(300);
+    await expect(promise).resolves.toBe("World saved");
+  });
+
+  it("macht nach bestätigtem saveworld ohne 'World saved' mit Warnung weiter", async () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+    const { channel, promise } = await start("saveworld");
+    channel.emit("data", marker("saveworld"));
+    await vi.advanceTimersByTimeAsync(60_000);
+    await expect(promise).resolves.toBe("");
+    expect(warn).toHaveBeenCalled();
+    warn.mockRestore();
   });
 });
 

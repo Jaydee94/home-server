@@ -31,7 +31,7 @@ Browser → Traefik → Service :80 → Pod :3000 (Next.js standalone, UID 10001
 | Blutmond | Telnet `gettime` und `getgamepref BloodMoonFrequency` (seit V3 im SandboxCode, nicht in der Config) |
 | Fortschritt übernehmen | V2.6-Export vom NAS, `buffplayer` mit den Restore-Buffs aus HomeServerTools, dann `givexp` in Runden bis zum alten Level |
 | Metriken | `kubevirt_vmi_vcpu_seconds_total`, `kubevirt_vmi_memory_resident_bytes`, `kubevirt_vm_resource_requests` |
-| Backups | `tar` von `/opt/7dtd/data/Saves` auf den NAS, behält die neuesten 7 (`BACKUP_KEEP`); Restore stoppt den Container und legt den alten Stand als `Saves.pre-restore` ab |
+| Backups | `tar` von `/opt/7dtd/data/Saves` auf den NAS, behält die neuesten 7 (`BACKUP_KEEP`); Restore stoppt den Container und legt den alten Stand als `Saves.pre-restore` ab. Liegt auf der VM noch `Saves.restore-laeuft`, ist ein früherer Restore samt Rollback gescheitert: Dort liegt die Welt von davor, und die UI lehnt weitere Restores ab, bis der Ordner zurückgeschoben oder gelöscht ist |
 | Mod-Upload | Zip als roher Body per SFTP auf die VM, `sudo unzip -o` nach `/opt/7dtd/mods`, maximal 100 MB (`MAX_MOD_UPLOAD_BYTES`) |
 
 Login: ein Admin, Session per iron-session-Cookie. `ADMIN_PASSWORD` liegt im Klartext im Secret und wird
