@@ -145,6 +145,18 @@ describe("telnetCommand: Warten auf die eigene Antwort", () => {
     await expect(promise).resolves.toBe("Total of 1 in the game");
   });
 
+  it("lässt sich nicht von einer Chat-Nachricht mit Marker-Text täuschen", async () => {
+    const { channel, promise } = await start("lp");
+    const chat = "2026-06-12T07:36:08 477.000 INF Chat (from 'Steam_1', entity id '171', to 'Global'): 'Bob': Executing command 'lp' by Telnet from x\n";
+    channel.emit("data", chat);
+    await vi.advanceTimersByTimeAsync(1000);
+    expect(channel.ended).toEqual([]);
+
+    channel.emit("data", marker("lp") + "Total of 1 in the game\n" + chat);
+    await vi.advanceTimersByTimeAsync(300);
+    await expect(promise).resolves.toBe("Total of 1 in the game");
+  });
+
   it("wartet nach einem Marker aus der Log-History auf den eigenen", async () => {
     const { channel, promise } = await start("lp");
     channel.emit("data", marker("lp") + "Total of 0 in the game\n");

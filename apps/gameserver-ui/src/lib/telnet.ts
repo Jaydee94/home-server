@@ -48,7 +48,9 @@ function escapeRegExp(s: string): string {
   return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }
 
-const markerPattern = (command: string) => `Executing command '${escapeRegExp(command)}' by Telnet`;
+// Am Zeilenanfang verankert: Chat-Nachrichten landen auch im Log und könnten den Text enthalten.
+const markerPattern = (command: string) =>
+  `^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}\\s+\\S+\\s+INF Executing command '${escapeRegExp(command)}' by Telnet`;
 
 // 7DTD protokolliert "… INF Executing command '<cmd>' by Telnet from …" direkt vor
 // dem eigentlichen Befehlsergebnis. Alles davor (Verbindungs-Banner ohne Zeitstempel
@@ -117,7 +119,7 @@ export async function telnetCommand(ssh: SshClient, opts: TelnetOptions, command
       if (authed && result === null) {
         // Fremde Log-Zeilen und Marker aus der History können vor der eigenen Antwort
         // kommen: erst ab dem Marker warten, und mit jedem weiteren Marker neu.
-        const markers = buf.match(new RegExp(markerPattern(command), "g"))?.length ?? 0;
+        const markers = buf.match(new RegExp(markerPattern(command), "gm"))?.length ?? 0;
         if (markers === 0 || (markers === markersSeen && !isSaveworld)) return;
         markersSeen = markers;
         if (isSaveworld && !/World saved/i.test(extractCommandOutput(buf, command))) return;
