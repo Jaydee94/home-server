@@ -118,48 +118,6 @@
       "schedule": ["before 4am on monday"]
     },
     {
-      "description": "AUTOMERGE: digest/minor/patch of GitHub Actions. CI-only, never reaches the cluster.",
-      "matchManagers": ["github-actions"],
-      "matchDepTypes": ["action"],
-      "matchUpdateTypes": ["digest", "minor", "patch"],
-      "automerge": true
-    },
-    {
-      "description": "AUTOMERGE: pip requirements of the CI workflows (ansible-lint, yamllint, pyyaml, ansible), non-major only. CI-only, never reaches the cluster; a broken bump turns the required lint checks red and is not merged. Major bumps (e.g. ansible 15) stay manual.",
-      "matchManagers": ["pip_requirements"],
-      "matchFileNames": [".github/requirements-*.txt"],
-      "matchUpdateTypes": ["minor", "patch"],
-      "automerge": true
-    },
-    {
-      "description": "AUTOMERGE: npm devDependencies of gameserver-ui, non-major only (major bumps of typescript/eslint/vitest need a human).",
-      "matchManagers": ["npm"],
-      "matchFileNames": ["apps/gameserver-ui/**"],
-      "matchDepTypes": ["devDependencies"],
-      "matchUpdateTypes": ["minor", "patch"],
-      "automerge": true
-    },
-    {
-      "description": "AUTOMERGE: weekly lock file maintenance of gameserver-ui. Ends up in the next image build, so it is rolled out via the digest PR below.",
-      "matchManagers": ["npm"],
-      "matchFileNames": ["apps/gameserver-ui/**"],
-      "matchUpdateTypes": ["lockFileMaintenance"],
-      "automerge": true
-    },
-    {
-      "description": "AUTOMERGE = AUTOMATIC DEPLOYMENT: the digest of our own gameserver-ui image (argocd/apps/gameserver-ui/values.yaml). The image was built and tested from main by the gameserver-ui workflow.",
-      "matchPackageNames": ["ghcr.io/jaydee94/gameserver-ui"],
-      "matchUpdateTypes": ["digest"],
-      "automerge": true
-    },
-    {
-      "description": "AUTOMERGE = AUTOMATIC DEPLOYMENT: patch updates of container images and Helm charts under argocd/apps. Minor and major stay manual; the stateful/critical components are excluded by the rule below.",
-      "matchFileNames": ["argocd/apps/**"],
-      "matchDatasources": ["docker", "helm"],
-      "matchUpdateTypes": ["patch"],
-      "automerge": true
-    },
-    {
       "description": "typescript-6 is an alias for TypeScript 6 that only exists so typescript-eslint (peer typescript <6.1) keeps working next to TypeScript 7 (see apps/gameserver-ui/eslint-ts6-shim.mjs). Bumping it to 7 breaks `npm run lint` (happened with #643). Revisit when typescript-eslint supports TypeScript 7 — then drop the alias instead.",
       "matchManagers": ["npm"],
       "matchPackageNames": ["typescript-6"],

@@ -68,11 +68,11 @@ Ruft die neue App in einen isolierten Namespace hinein, muss dessen NetworkPolic
 
 ## Upgrades
 
-Renovate erkennt das `argo-cd`-Chart über die Dependency in `argocd/apps/argocd/Chart.yaml` und öffnet PRs, die nie automatisch gemergt werden. Nach dem Merge rollt ArgoCD die neue Version innerhalb weniger Minuten selbst aus; der Application-Controller startet dabei neu und setzt den Sync danach fort.
+Renovate erkennt das `argo-cd`-Chart über die Dependency in `argocd/apps/argocd/Chart.yaml` und öffnet PRs, die bei grüner CI automatisch gemergt werden. Nach dem Merge rollt ArgoCD die neue Version innerhalb weniger Minuten selbst aus; der Application-Controller startet dabei neu und setzt den Sync danach fort.
 
 Zerschießt ein Upgrade ArgoCD so, dass es sich nicht mehr selbst reparieren kann, den Fix (oder die alte Version) in `argocd/apps/argocd/` mergen und `make argocd-recover` ausführen. Das spielt den Git-Stand per Helm ein (`-e argocd_force_helm=true`). Das Helm-Release-Secret aus dem Bootstrap bleibt liegen, `helm list -n argocd` zeigt deshalb nicht die laufende Version; maßgeblich ist `sudo kubectl -n argocd get application argocd`.
 
-Für Charts und Images unter `argocd/apps/` mergt Renovate Patch-Updates automatisch. Minor und Major bleiben manuell, ebenso jedes Update der Kernkomponenten (ArgoCD, KubeVirt, Monitoring, MetalLB, cert-manager, Pi-hole, Sealed Secrets, kubeseal-webgui, Home Assistant, Postgres). Die Regeln stehen in [`renovate.json`](../renovate.json).
+Renovate mergt alle Updates bei grüner CI automatisch, auch Majors und Kernkomponenten wie ArgoCD, Pi-hole, Home Assistant und MariaDB. Die CI prüft nur Syntax und Schemas, nicht ob die Workloads starten. Ein Git-Revert macht eine migrierte Datenbank nicht rückgängig, dann hilft nur das [Backup](26-backup.md). Ausnahmen: `kubeseal-webgui` und Eufy Mega Security bleiben manuell, Postgres- und Helm-Majors sind abgeschaltet. Die Regeln stehen in [`renovate.json`](../renovate.json).
 
 ## Betrieb
 
