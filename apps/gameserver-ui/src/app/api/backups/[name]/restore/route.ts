@@ -70,9 +70,9 @@ async function restore(name: string) {
         timeoutMs: 0,
       });
 
-      // Ein fremdes Archiv entpackt fehlerfrei, bringt aber keine Welt mit.
+      // Ein fremdes oder leeres Archiv entpackt fehlerfrei, bringt aber keine Welt mit.
       await exec(
-        `sudo sh -c 'test -d ${SAVES} || { echo "Archiv enthält keinen Ordner Saves" >&2; exit 1; }'`,
+        `sudo sh -c 'find ${SAVES} -type f -print -quit 2>/dev/null | grep -q . || { echo "Archiv enthält keine Welt" >&2; exit 1; }'`,
       );
 
       // Erst jetzt darf die ältere Sicherheitskopie weg.

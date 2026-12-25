@@ -1,4 +1,8 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
+import { spawnSync } from "child_process";
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "fs";
+import { tmpdir } from "os";
+import { join } from "path";
 
 // Session-Prüfung ist hier nicht Thema (siehe auth.test.ts): angemeldet.
 vi.mock("@/lib/session", () => ({ requireSession: async () => null }));
@@ -122,16 +126,33 @@ describe("/api/backups/[name]/restore", () => {
 
   it("stellt den vorherigen Stand wieder her, wenn das Archiv keine Welt enthält", async () => {
     execMock.mockImplementation(async (cmd: string) => {
-      if (cmd.includes("test -d /opt/7dtd/data/Saves ")) throw new Error("Exit 1: Archiv enthält keinen Ordner Saves");
+      if (cmd.includes("find /opt/7dtd/data/Saves ")) throw new Error("Exit 1: Archiv enthält keine Welt");
       return "";
     });
     const res = await call("fremdes-archiv.tar.gz");
     expect(res.status).toBe(502);
-    expect((await res.json()).error).toContain("keinen Ordner Saves");
+    expect((await res.json()).error).toContain("keine Welt");
     const cmds = commands();
     expect(cmds.some((c) => c.includes("mv /opt/7dtd/data/Saves.restore-laeuft /opt/7dtd/data/Saves;"))).toBe(true);
     // Die ältere Sicherheitskopie bleibt liegen.
     expect(cmds.some((c) => c.includes("rm -rf /opt/7dtd/data/Saves.pre-restore"))).toBe(false);
+  });
+
+  it("erkennt fehlende und leere Saves-Ordner (Kommando läuft in einer echten Shell)", async () => {
+    await call("backup-2026-01-01T00-00-00.tar.gz");
+    const check = commands().find((c) => c.includes("Archiv enthält"))!;
+    const dir = mkdtempSync(join(tmpdir(), "restore-check-"));
+    const run = () =>
+      spawnSync("sh", ["-c", check.replace(/^sudo /, "").replaceAll("/opt/7dtd/data", dir)]).status;
+    try {
+      expect(run()).toBe(1);
+      mkdirSync(join(dir, "Saves/Navezgane/Spiel"), { recursive: true });
+      expect(run()).toBe(1);
+      writeFileSync(join(dir, "Saves/Navezgane/Spiel/main.ttw"), "x");
+      expect(run()).toBe(0);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
   });
 
   it("rollt nichts zurück, wenn schon das Wegräumen scheitert (Saves liegt dann noch am Platz)", async () => {
