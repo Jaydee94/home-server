@@ -10,7 +10,6 @@ import { writeFileSync, mkdirSync } from "fs";
 import { join } from "path";
 
 const VM_CONFIG_PATH = "/opt/7dtd/config/serverconfig.xml";
-const VM_CONFIG_BACKUP_PATH = `${VM_CONFIG_PATH}.bak`;
 
 async function getSsh() {
   const ip = await runningVmIp();
@@ -50,8 +49,10 @@ async function applyConfig(xml: string) {
     const ssh = await getSsh();
     if (!ssh) return vmNotRunning();
 
-    // Vorherigen Stand sichern; scheitert das, wird nichts überschrieben.
-    await ssh.exec(`sudo cp -p ${VM_CONFIG_PATH} ${VM_CONFIG_BACKUP_PATH}`);
+    // Vorherigen Stand sichern; scheitert das, wird nichts überschrieben. Mit Datum, damit
+    // zwei falsche Speichervorgänge die letzte gute Version nicht verdrängen.
+    const now = new Date().toISOString().replace(/:/g, "-").slice(0, 19);
+    await ssh.exec(`sudo cp -p ${VM_CONFIG_PATH} ${VM_CONFIG_PATH}.${now}.bak`);
 
     // Über SSH in die VM schreiben (base64 um Sonderzeichen zu vermeiden)
     const b64 = Buffer.from(xml).toString("base64");

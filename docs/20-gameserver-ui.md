@@ -51,7 +51,8 @@ die Session zusätzlich selbst (`requireSession()`).
 | Backups | `/backups` | Erstellen, Inhalt ansehen, Download, Restore, Löschen | [07](screenshots/07-backups.png) |
 | Mods | `/mods` | Upload, Löschen, „Mods anwenden (Neustart)“; Stock-Mods (`0_TFP`, `TFP_`, `Xample_`) sind geschützt | [08](screenshots/08-mods.png) |
 
-Die Config-Seite schreibt `/opt/7dtd/config/serverconfig.xml`. Das Schema (`src/lib/configSchema.ts`) deckt genau die
+Die Config-Seite schreibt `/opt/7dtd/config/serverconfig.xml`. Den alten Stand sichert sie vorher daneben als
+`serverconfig.xml.<Datum>.bak` (UTC), zurück geht es per SSH und Neustart. Das Schema (`src/lib/configSchema.ts`) deckt genau die
 68 Properties von V3.5 ab; ein Test vergleicht es mit der Liste aus der mitgelieferten `sdtdserver.xml`. Damit das wirkt, muss die Datei vollständig sein und
 auf `serverfiles/sdtdserver.xml` gemountet werden ([Gameserver: Fallstricke](19-gameserver.md#fallstricke)).
 
