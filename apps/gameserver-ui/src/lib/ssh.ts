@@ -29,6 +29,8 @@ export interface SshOptions {
   privateKey: string;
   /** Standard: 22. Über VM_SSH_PORT überschreibbar (lokale Tests gegen einen Fake-Server). */
   port?: number;
+  /** Standard: 15 s. Nur für Tests kürzer. */
+  keepaliveIntervalMs?: number;
 }
 
 // Obergrenze für ein einzelnes Kommando (Verbindungsaufbau + Ausführung). Ohne sie
@@ -252,6 +254,9 @@ export class SshClient {
       username: this.opts.user,
       privateKey: this.opts.privateKey,
       readyTimeout: 10000,
+      // Trennt nach 3 unbeantworteten Paketen. Ohne das hängen Backup und Restore (kein
+      // Kommando-Timeout) bei einer eingefrorenen VM ewig und halten die Server-Sperre.
+      keepaliveInterval: this.opts.keepaliveIntervalMs ?? 15_000,
       hostHash: "sha256",
       hostVerifier: buildHostVerifier(),
     };
