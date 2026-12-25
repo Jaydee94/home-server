@@ -111,8 +111,9 @@ export class SshClient {
         if (settled) return;
         conn.exec(command, (err, stream) => {
           if (err) return settle(err);
-          stream.on("data", (d: Buffer) => { stdout += d.toString(); });
-          stream.stderr.on("data", (d: Buffer) => { stderr += d.toString(); });
+          // setEncoding statt toString() je Chunk: ein Umlaut kann auf zwei Chunks verteilt sein.
+          stream.setEncoding("utf8").on("data", (d: string) => { stdout += d; });
+          stream.stderr.setEncoding("utf8").on("data", (d: string) => { stderr += d; });
           stream.on("close", (code: number) => {
             if (code !== 0) settle(new Error(`Exit ${code}: ${stderr.trim()}`));
             else settle(null, stdout);

@@ -57,6 +57,10 @@ beforeAll(async () => {
             ch.stderr.write("boom\n");
             ch.exit(3);
             ch.end();
+          } else if (info.command === "split-umlaut") {
+            const bytes = Buffer.from("für");
+            ch.write(bytes.subarray(0, 2));
+            setTimeout(() => { ch.write(bytes.subarray(2)); ch.exit(0); ch.end(); }, 20);
           } else if (info.command === "hang") {
             /* antwortet nie */
           } else {
@@ -111,6 +115,10 @@ describe("SshClient gegen echten SSH-Server", () => {
   it("exec meldet Exit-Code und stderr", async () => {
     await expect(client().exec("fail")).rejects.toThrow("Exit 3: boom");
     await waitFor(() => state.openSessions === 0);
+  });
+
+  it("exec setzt Umlaute zusammen, die auf zwei Chunks verteilt ankommen", async () => {
+    await expect(client().exec("split-umlaut")).resolves.toBe("für");
   });
 
   it("exec bricht ein hängendes Kommando per Timeout ab und trennt die Verbindung", async () => {
