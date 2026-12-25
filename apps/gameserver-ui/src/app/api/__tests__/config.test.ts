@@ -46,11 +46,11 @@ describe("/api/config", () => {
     expect(res.status).toBe(503);
   });
 
-  it("PUT sichert die alte Config nach .bak, BEVOR die neue geschrieben wird", async () => {
+  it("PUT sichert die alte Config mit Datum nach .bak, BEVOR die neue geschrieben wird", async () => {
     const res = await put({ xml: VALID });
     expect(res.status).toBe(200);
     const cmds = commands();
-    const bak = cmds.findIndex((c) => /cp .*serverconfig\.xml .*serverconfig\.xml\.bak/.test(c));
+    const bak = cmds.findIndex((c) => /cp .*serverconfig\.xml .*serverconfig\.xml\.\d{4}-\d\d-\d\dT\d\d-\d\d-\d\d\.bak$/.test(c));
     const write = cmds.findIndex((c) => c.includes("tee /opt/7dtd/config/serverconfig.xml"));
     expect(bak).toBeGreaterThanOrEqual(0);
     expect(write).toBeGreaterThan(bak);

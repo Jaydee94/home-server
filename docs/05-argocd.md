@@ -68,11 +68,11 @@ Ruft die neue App in einen isolierten Namespace hinein, muss dessen NetworkPolic
 
 ## Upgrades
 
-Renovate erkennt das `argo-cd`-Chart über die Dependency in `argocd/apps/argocd/Chart.yaml` und öffnet PRs, die bei grüner CI automatisch gemergt werden. Nach dem Merge rollt ArgoCD die neue Version innerhalb weniger Minuten selbst aus; der Application-Controller startet dabei neu und setzt den Sync danach fort.
+Renovate erkennt das `argo-cd`-Chart über die Dependency in `argocd/apps/argocd/Chart.yaml` und öffnet PRs, die bei grüner CI automatisch gemergt werden (Majors von Hand). Nach dem Merge rollt ArgoCD die neue Version innerhalb weniger Minuten selbst aus; der Application-Controller startet dabei neu und setzt den Sync danach fort.
 
 Zerschießt ein Upgrade ArgoCD so, dass es sich nicht mehr selbst reparieren kann, den Fix (oder die alte Version) in `argocd/apps/argocd/` mergen und `make argocd-recover` ausführen. Das spielt den Git-Stand per Helm ein (`-e argocd_force_helm=true`). Das Helm-Release-Secret aus dem Bootstrap bleibt liegen, `helm list -n argocd` zeigt deshalb nicht die laufende Version; maßgeblich ist `sudo kubectl -n argocd get application argocd`.
 
-Renovate mergt alle Updates bei grüner CI automatisch, auch Majors und Kernkomponenten wie ArgoCD, Pi-hole, Home Assistant und MariaDB. Die CI prüft nur Syntax und Schemas, nicht ob die Workloads starten. Ein Git-Revert macht eine migrierte Datenbank nicht rückgängig, dann hilft nur das [Backup](26-backup.md). Ausnahmen: `kubeseal-webgui` und Eufy Mega Security bleiben manuell, Postgres- und Helm-Majors sind abgeschaltet. Die Regeln stehen in [`renovate.json`](../renovate.json).
+Renovate mergt Minor- und Patch-Updates bei grüner CI automatisch, auch bei Kernkomponenten wie ArgoCD, Pi-hole, Home Assistant und MariaDB. Majors kommen als PR und werden von Hand gemergt, weil sie App-Daten unumkehrbar umstellen können. Die CI prüft nur Syntax und Schemas, nicht ob die Workloads starten. Ein Git-Revert macht eine migrierte Datenbank nicht rückgängig, dann hilft nur das [Backup](26-backup.md). Ausnahmen: `kubeseal-webgui` und Eufy Mega Security bleiben manuell, Postgres- und Helm-Majors sind abgeschaltet. Die Regeln stehen in [`renovate.json`](../renovate.json).
 
 ## Betrieb
 

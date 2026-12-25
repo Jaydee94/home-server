@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeAll, afterAll } from "vitest";
 import { Readable } from "stream";
-import type { AddressInfo } from "net";
+import { createServer, connect, type AddressInfo, type Socket } from "net";
 import ssh2 from "ssh2";
 import { SshClient } from "@/lib/ssh";
 
@@ -57,6 +57,10 @@ beforeAll(async () => {
             ch.stderr.write("boom\n");
             ch.exit(3);
             ch.end();
+          } else if (info.command === "split-umlaut") {
+            const bytes = Buffer.from("für");
+            ch.write(bytes.subarray(0, 2));
+            setTimeout(() => { ch.write(bytes.subarray(2)); ch.exit(0); ch.end(); }, 20);
           } else if (info.command === "hang") {
             /* antwortet nie */
           } else {
@@ -113,6 +117,10 @@ describe("SshClient gegen echten SSH-Server", () => {
     await waitFor(() => state.openSessions === 0);
   });
 
+  it("exec setzt Umlaute zusammen, die auf zwei Chunks verteilt ankommen", async () => {
+    await expect(client().exec("split-umlaut")).resolves.toBe("für");
+  });
+
   it("exec bricht ein hängendes Kommando per Timeout ab und trennt die Verbindung", async () => {
     await expect(client().exec("hang", { timeoutMs: 150 })).rejects.toThrow(/timed out/);
     await waitFor(() => state.openSessions === 0);
@@ -135,6 +143,38 @@ describe("SshClient gegen echten SSH-Server", () => {
 
     await reader.cancel();
     await waitFor(() => state.followClosed === before + 1);
+    await waitFor(() => state.openSessions === 0);
+  });
+
+  it("eingefrorene Gegenstelle: exec ohne Timeout und stream brechen per Keepalive ab", async () => {
+    // Proxy, der nach dem Einfrieren nichts mehr weiterleitet, die TCP-Verbindung aber offen hält.
+    const sockets: Socket[] = [];
+    const proxy = createServer((down) => {
+      const up = connect(port, "127.0.0.1");
+      down.on("error", () => undefined);
+      up.on("error", () => undefined);
+      down.pipe(up);
+      up.pipe(down);
+      sockets.push(down, up);
+    });
+    await new Promise<void>((resolve) => proxy.listen(0, "127.0.0.1", resolve));
+    const frozen = new SshClient({
+      host: "127.0.0.1", port: (proxy.address() as AddressInfo).port,
+      user: "ubuntu", privateKey: clientKey, keepaliveIntervalMs: 50,
+    });
+    try {
+      const exec = frozen.exec("hang", { timeoutMs: 0 }).then(() => "ok", (e: Error) => e.message);
+      const reader = frozen.stream("follow").getReader();
+      await reader.read();
+      await waitFor(() => state.openSessions === 2);
+      sockets.forEach((s) => { s.unpipe(); s.pause(); });
+
+      expect(await exec).toMatch(/keepalive/i);
+      await expect((async () => { while (!(await reader.read()).done); })()).rejects.toThrow(/keepalive/i);
+    } finally {
+      sockets.forEach((s) => s.destroy());
+      proxy.close();
+    }
     await waitFor(() => state.openSessions === 0);
   });
 

@@ -47,11 +47,12 @@ die Session zusätzlich selbst (`requireSession()`).
 | Spieler | `/players` | Online-Spieler mit Session-Dauer, Broadcast an alle, Fortschritt aus V2.6 übernehmen | [03](screenshots/03-players.png) |
 | Konsole | `/console` | Telnet-Konsole | [04](screenshots/04-console.png) |
 | Logs | `/logs` | Live-Log des aktuellen Container-Starts mit Suche, Pause, Kopieren, Download; Telnet-Verbindungen standardmäßig ausgeblendet | [05](screenshots/05-logs.png) |
-| Config | `/config` | `serverconfig.xml` mit typgerechten Controls, Suche und XML-Expertenmodus; Speichern startet den Container neu | [06](screenshots/06-config.png) |
+| Config | `/config` | `serverconfig.xml` mit typgerechten Controls und Suche; Speichern startet den Container neu | [06](screenshots/06-config.png) |
 | Backups | `/backups` | Erstellen, Inhalt ansehen, Download, Restore, Löschen | [07](screenshots/07-backups.png) |
 | Mods | `/mods` | Upload, Löschen, „Mods anwenden (Neustart)“; Stock-Mods (`0_TFP`, `TFP_`, `Xample_`) sind geschützt | [08](screenshots/08-mods.png) |
 
-Die Config-Seite schreibt `/opt/7dtd/config/serverconfig.xml`. Das Schema (`src/lib/configSchema.ts`) deckt genau die
+Die Config-Seite schreibt `/opt/7dtd/config/serverconfig.xml`. Den alten Stand sichert sie vorher daneben als
+`serverconfig.xml.<Datum>.bak` (UTC), zurück geht es per SSH und Neustart. Das Schema (`src/lib/configSchema.ts`) deckt genau die
 68 Properties von V3.5 ab; ein Test vergleicht es mit der Liste aus der mitgelieferten `sdtdserver.xml`. Damit das wirkt, muss die Datei vollständig sein und
 auf `serverfiles/sdtdserver.xml` gemountet werden ([Gameserver: Fallstricke](19-gameserver.md#fallstricke)).
 
@@ -60,7 +61,7 @@ auf `serverfiles/sdtdserver.xml` gemountet werden ([Gameserver: Fallstricke](19-
 | SealedSecret | Keys | Pflicht |
 |---|---|---|
 | `gameserver-ui-auth` | `sessionSecret` (mind. 32 Zeichen), `adminPassword` | ja, sonst `CreateContainerConfigError` |
-| `gameserver-ui-ssh` | `privateKey`, `publicKey`, optional `hostFingerprint` | ja; der Public Key gehört in die cloud-init-Userdata der VM |
+| `gameserver-ui-ssh` | `privateKey`, `publicKey` | ja; der Public Key gehört in die cloud-init-Userdata der VM |
 | `gameserver-ui-smbcreds` | `username`, `password` | für Backups; ohne beide Werte entfällt der NAS-Mount |
 | `gameserver-ui-telnet` | `password` | nein; nur nötig, wenn `TelnetPassword` in der Server-Config gesetzt ist |
 
@@ -78,9 +79,7 @@ echo -n "$SESSION_SECRET" | ssh -i ~/.ssh/id_ed25519 jaydee@192.168.178.127 \
 Die Ausgaben in [`values.yaml`](../argocd/apps/gameserver-ui/values.yaml) eintragen (`sealedSecret.encryptedSessionSecret`,
 `sealedSecret.encryptedAdminPassword`, `sshSecret.*`, `smb.*`, `telnet.encryptedPassword`).
 
-Ohne `hostFingerprint` prüft die App den Host-Key der VM nicht und warnt einmal pro Prozessstart. Der Wert ist der
-SHA-256-Fingerprint als Hex ohne Doppelpunkte. Nach einer Neuinstallation der VM ändert er sich, dann schlagen alle
-SSH-Verbindungen fehl, bis er aktualisiert ist.
+Den Host-Key der VM prüft die App bewusst nicht: Die Verbindung bleibt im Cluster, und jeder Neubau der VM ändert den Key.
 
 ## Image-Rollout
 

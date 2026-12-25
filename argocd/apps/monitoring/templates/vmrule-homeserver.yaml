@@ -128,9 +128,13 @@ spec:
         # KubePodCrashLooping and KubePodNotReady. The former custom
         # PodCrashLooping (increase[15m] > 3, for: 0m) flapped with every
         # back-off cycle and was the single noisiest alert.
+        # The last terminated reason stays set until the pod is replaced, so
+        # only a restart within the last hour counts.
         - alert: PodOOMKilled
           expr: >-
             kube_pod_container_status_last_terminated_reason{reason="OOMKilled"} == 1
+            and on (namespace, pod, container)
+            increase(kube_pod_container_status_restarts_total[1h]) > 0
           for: 0m
           labels:
             severity: warning
@@ -161,10 +165,12 @@ spec:
               {{`{{ $labels.namespace }}`}}/{{`{{ $labels.deployment }}`}}
               has fewer available replicas than specified.
 
+        # Only the SMB volumes on the NAS report their own size. A local-path PVC
+        # reports the whole host disk, which HostDiskAlmostFull already covers.
         - alert: PVCAlmostFull
           expr: >-
-            (1 - kubelet_volume_stats_available_bytes
-                 / kubelet_volume_stats_capacity_bytes) * 100 > 80
+            (1 - kubelet_volume_stats_available_bytes{persistentvolumeclaim=~"mediastack-data|jellyfin-media|gameserver-ui-data"}
+                 / kubelet_volume_stats_capacity_bytes{persistentvolumeclaim=~"mediastack-data|jellyfin-media|gameserver-ui-data"}) * 100 > 80
           for: 10m
           labels:
             severity: warning
@@ -182,8 +188,8 @@ spec:
 
         - alert: PVCCritical
           expr: >-
-            (1 - kubelet_volume_stats_available_bytes
-                 / kubelet_volume_stats_capacity_bytes) * 100 > 90
+            (1 - kubelet_volume_stats_available_bytes{persistentvolumeclaim=~"mediastack-data|jellyfin-media|gameserver-ui-data"}
+                 / kubelet_volume_stats_capacity_bytes{persistentvolumeclaim=~"mediastack-data|jellyfin-media|gameserver-ui-data"}) * 100 > 90
           for: 5m
           labels:
             severity: critical
@@ -199,12 +205,10 @@ spec:
               {{`{{ $labels.namespace }}`}}/{{`{{ $labels.persistentvolumeclaim }}`}}
               has less than 10% free space.
 
-        # For local-path PVCs the two alerts above do not measure the PVC: the
-        # kubelet reports the whole host filesystem (capacity 500 GB for every
-        # one of them, checked 2026-11-13), and local-path enforces no quota.
-        # Only the SMB volumes report their own size. So the 10Gi of the
-        # vmsingle PVC is a budget nothing watches; this compares what
-        # VictoriaMetrics itself has on disk with the PVC request.
+        # local-path enforces no quota and the kubelet reports the host disk for
+        # these PVCs (checked 2026-11-13), so the 10Gi of the vmsingle PVC is a
+        # budget nothing watches; this compares what VictoriaMetrics itself has
+        # on disk with the PVC request.
         - alert: VMSingleDataOverBudget
           expr: >-
             100 * sum by (namespace) (vm_data_size_bytes{namespace="monitoring"})
@@ -282,7 +286,8 @@ spec:
               Check http://192.168.178.127:30080.
 
         - alert: ArgoCDAppSyncFailed
-          expr: argocd_app_info{operation_state="Failed"} == 1
+          expr: >-
+            sum by (name) (increase(argocd_app_sync_total{phase=~"Error|Failed"}[10m])) > 0
           for: 0m
           labels:
             severity: critical
@@ -292,9 +297,9 @@ spec:
               {{`{{ $labels.name }}`}}
               sync failed
             description: >-
-              The last sync of ArgoCD application
+              A sync of ArgoCD application
               {{`{{ $labels.name }}`}}
-              failed.
+              failed within the last 10 min.
 
     # ── NAS ─────────────────────────────────────────────────────────────────
     - name: homeserver.nas

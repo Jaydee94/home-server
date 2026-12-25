@@ -2,7 +2,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { Card } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
-import { Tabs } from "@/components/ui/Tabs";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { useToast } from "@/components/feedback/ToastProvider";
 import { useConfirm } from "@/components/feedback/ConfirmProvider";
@@ -15,7 +14,6 @@ export default function ConfigPage() {
   const [edits, setEdits] = useState<Record<string, string>>({});
   const [removals, setRemovals] = useState<Record<string, boolean>>({});
   const [worlds, setWorlds] = useState<string[] | null>(null);
-  const [tab, setTab] = useState("Formular");
   const [query, setQuery] = useState("");
   const [open, setOpen] = useState<Record<string, boolean>>({});
   const [loading, setLoading] = useState(true);
@@ -60,9 +58,8 @@ export default function ConfigPage() {
           {saving ? "Wird ausgerollt…" : `▶ Ausrollen + Neustart${changedCount ? ` (${changedCount})` : ""}`}
         </Button>
       </div>
-      <Tabs tabs={["Formular", "Experten (XML)"]} active={tab} onChange={setTab} />
 
-      {loading ? <Skeleton height={240} /> : tab === "Formular" ? (
+      {loading ? <Skeleton height={240} /> : (
         <>
           <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="🔎 Einstellung suchen…"
             style={{ padding: "var(--sp-2) var(--sp-3)", background: "var(--bg)", border: "1px solid var(--border)", borderRadius: 6, color: "var(--fg)" }} />
@@ -96,11 +93,6 @@ export default function ConfigPage() {
             );
           })}
         </>
-      ) : (
-        <Card>
-          <textarea value={xml} onChange={(e) => { setXml(e.target.value); setEdits({}); }}
-            style={{ width: "100%", height: "60vh", fontFamily: "var(--font-geist-mono)", fontSize: 12, background: "var(--bg)", color: "var(--fg)", border: "1px solid var(--border)", borderRadius: 6, padding: "var(--sp-3)" }} />
-        </Card>
       )}
     </main>
   );

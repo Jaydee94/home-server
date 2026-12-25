@@ -1,4 +1,4 @@
-import { VmClient } from "@/lib/k8s";
+import { runningVmIp } from "@/lib/vm";
 import { SshClient } from "@/lib/ssh";
 import { buildContainerLogsCommand } from "@/lib/logs";
 
@@ -9,21 +9,21 @@ export const dynamic = "force-dynamic";
 const MAX_LINE_CHARS = 64 * 1024;
 
 export async function GET(req: Request) {
-  let status;
+  let ip;
   try {
-    status = await VmClient.inCluster().getStatus();
+    ip = await runningVmIp();
   } catch {
     return new Response("K8s nicht erreichbar", { status: 503 });
   }
 
-  if (!status || status.vmiPhase !== "Running" || !status.ipAddress) {
+  if (!ip) {
     return new Response("VM läuft nicht", { status: 503 });
   }
 
   // Client ist schon weg → gar keine SSH-Session mehr aufbauen.
   if (req.signal.aborted) return new Response(null, { status: 204 });
 
-  const ssh = SshClient.fromEnv(status.ipAddress);
+  const ssh = SshClient.fromEnv(ip);
   const reader = ssh.stream(buildContainerLogsCommand()).getReader();
 
   // Der VM-Stream ist durch den Reader gesperrt — abgebrochen wird deshalb über

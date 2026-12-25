@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { requireSession } from "@/lib/session";
-import { VmClient } from "@/lib/k8s";
+import { runningVmIp, vmNotRunning } from "@/lib/vm";
 import { SshClient } from "@/lib/ssh";
 import { telnetOptsFromEnv } from "@/lib/telnet";
 import { restartServer } from "@/lib/restart";
@@ -19,11 +19,9 @@ export async function POST() {
 
 async function restart() {
   try {
-    const status = await VmClient.inCluster().getStatus();
-    if (status.vmiPhase !== "Running" || !status.ipAddress) {
-      return NextResponse.json({ error: "VM läuft nicht" }, { status: 503 });
-    }
-    const ssh = SshClient.fromEnv(status.ipAddress);
+    const ip = await runningVmIp();
+    if (!ip) return vmNotRunning();
+    const ssh = SshClient.fromEnv(ip);
     await restartServer(ssh, telnetOptsFromEnv());
     return NextResponse.json({ ok: true });
   } catch (err) {
