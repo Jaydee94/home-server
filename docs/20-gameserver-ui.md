@@ -47,7 +47,7 @@ die Session zusätzlich selbst (`requireSession()`).
 | Spieler | `/players` | Online-Spieler mit Session-Dauer, Broadcast an alle, Fortschritt aus V2.6 übernehmen | [03](screenshots/03-players.png) |
 | Konsole | `/console` | Telnet-Konsole | [04](screenshots/04-console.png) |
 | Logs | `/logs` | Live-Log des aktuellen Container-Starts mit Suche, Pause, Kopieren, Download; Telnet-Verbindungen standardmäßig ausgeblendet | [05](screenshots/05-logs.png) |
-| Config | `/config` | `serverconfig.xml` mit typgerechten Controls, Suche und XML-Expertenmodus; Speichern startet den Container neu | [06](screenshots/06-config.png) |
+| Config | `/config` | `serverconfig.xml` mit typgerechten Controls und Suche; Speichern startet den Container neu | [06](screenshots/06-config.png) |
 | Backups | `/backups` | Erstellen, Inhalt ansehen, Download, Restore, Löschen | [07](screenshots/07-backups.png) |
 | Mods | `/mods` | Upload, Löschen, „Mods anwenden (Neustart)“; Stock-Mods (`0_TFP`, `TFP_`, `Xample_`) sind geschützt | [08](screenshots/08-mods.png) |
 
