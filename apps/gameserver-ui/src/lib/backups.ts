@@ -13,14 +13,17 @@ export function parseBackupName(filename: string): BackupMeta {
   return { filename, timestamp, sizeBytes: 0 };
 }
 
-export function listBackups(backupDir: string): BackupMeta[] {
-  if (!existsSync(backupDir)) return [];
-  return readdirSync(backupDir)
+export const backupDir = () =>
+  join(process.env.NAS_MOUNT_PATH ?? "/mnt/gameserver-data", "backups");
+
+export function listBackups(dir: string): BackupMeta[] {
+  if (!existsSync(dir)) return [];
+  return readdirSync(dir)
     .filter((f) => f.endsWith(".tar.gz"))
     .map((f) => {
       const meta = parseBackupName(f);
       try {
-        meta.sizeBytes = statSync(join(backupDir, f)).size;
+        meta.sizeBytes = statSync(join(dir, f)).size;
       } catch {
         // ignorieren
       }
@@ -29,9 +32,9 @@ export function listBackups(backupDir: string): BackupMeta[] {
     .sort((a, b) => b.timestamp.localeCompare(a.timestamp));
 }
 
-export function backupFilePath(backupDir: string, filename: string): string {
-  const resolved = resolve(backupDir, filename);
-  if (!resolved.startsWith(resolve(backupDir) + "/") && resolved !== resolve(backupDir)) {
+export function backupFilePath(dir: string, filename: string): string {
+  const resolved = resolve(dir, filename);
+  if (!resolved.startsWith(resolve(dir) + "/") && resolved !== resolve(dir)) {
     throw new Error("Ungültiger Dateiname");
   }
   return resolved;

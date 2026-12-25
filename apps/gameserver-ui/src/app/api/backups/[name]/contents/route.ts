@@ -1,14 +1,10 @@
 import { NextResponse } from "next/server";
-import { backupFilePath } from "@/lib/backups";
+import { backupDir, backupFilePath } from "@/lib/backups";
 import { TarEntryParser } from "@/lib/tarReader";
 import { createReadStream, existsSync } from "fs";
 import { createGunzip } from "zlib";
-import { join } from "path";
 import { Writable } from "stream";
 import { pipeline } from "stream/promises";
-
-const backupDir = () =>
-  join(process.env.NAS_MOUNT_PATH ?? "/mnt/gameserver-data", "backups");
 
 export async function GET(
   _req: Request,

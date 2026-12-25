@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { randomUUID } from "crypto";
 import { Readable, Transform } from "stream";
 import type { ReadableStream as NodeReadableStream } from "stream/web";
-import { VmClient } from "@/lib/k8s";
+import { runningVmIp, vmNotRunning } from "@/lib/vm";
 import { SshClient, LONG_EXEC_TIMEOUT_MS } from "@/lib/ssh";
 import { MAX_MOD_UPLOAD_BYTES } from "@/lib/mods";
 import { requireSession } from "@/lib/session";
@@ -48,12 +48,10 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: TOO_LARGE }, { status: 413 });
     }
 
-    const status = await VmClient.inCluster().getStatus();
-    if (status.vmiPhase !== "Running" || !status.ipAddress) {
-      return NextResponse.json({ error: "VM läuft nicht" }, { status: 503 });
-    }
+    const ip = await runningVmIp();
+    if (!ip) return vmNotRunning();
 
-    const ssh = SshClient.fromEnv(status.ipAddress);
+    const ssh = SshClient.fromEnv(ip);
     // Eindeutiger Pfad pro Upload: parallele Uploads überschreiben sich nicht.
     // Der Name stammt nicht vom Client, ist also sicher in Shell-Kommandos.
     const remotePath = `/tmp/mod_upload_${randomUUID()}.zip`;

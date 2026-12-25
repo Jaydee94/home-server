@@ -1,7 +1,7 @@
 import { join } from "node:path";
 import { NextResponse } from "next/server";
 import { requireSession } from "@/lib/session";
-import { VmClient } from "@/lib/k8s";
+import { runningVmIp, vmNotRunning } from "@/lib/vm";
 import { SshClient } from "@/lib/ssh";
 import { parseLp, telnetBatch, telnetCommand, telnetOptsFromEnv, type Player } from "@/lib/telnet";
 import { buildBuffCommands, givexpAmount, parseGamePrefNumber, xpBetween } from "@/lib/progress";
@@ -13,9 +13,9 @@ const PROGRESS_FILE = process.env.PROGRESS_FILE ?? join(NAS, "archive-v2.6", "pr
 const RESTORED_FILE = process.env.PROGRESS_RESTORED_FILE ?? join(NAS, "progress-restored.json");
 
 async function onlinePlayers(): Promise<{ ssh: SshClient; players: Player[] } | null> {
-  const status = await VmClient.inCluster().getStatus();
-  if (status.vmiPhase !== "Running" || !status.ipAddress) return null;
-  const ssh = SshClient.fromEnv(status.ipAddress);
+  const ip = await runningVmIp();
+  if (!ip) return null;
+  const ssh = SshClient.fromEnv(ip);
   return { ssh, players: parseLp(await telnetCommand(ssh, telnetOptsFromEnv(), "lp")) };
 }
 
@@ -64,7 +64,7 @@ export async function POST(req: Request) {
   return withServerLock("Fortschritt übernehmen", async () => {
     try {
       const state = await onlinePlayers();
-      if (!state) return NextResponse.json({ error: "VM läuft nicht" }, { status: 503 });
+      if (!state) return vmNotRunning();
       const player = state.players.find((p) => p.crossId === eosId);
       if (!player) return NextResponse.json({ error: `${record.name} muss online sein` }, { status: 409 });
       const opts = telnetOptsFromEnv();

@@ -1,14 +1,10 @@
 import { NextResponse } from "next/server";
 import { requireSession } from "@/lib/session";
-import { VmClient } from "@/lib/k8s";
+import { runningVmIp, vmNotRunning } from "@/lib/vm";
 import { SshClient, LONG_EXEC_TIMEOUT_MS } from "@/lib/ssh";
-import { backupFilePath } from "@/lib/backups";
+import { backupDir, backupFilePath } from "@/lib/backups";
 import { withServerLock } from "@/lib/oplock";
 import { createReadStream, existsSync } from "fs";
-import { join } from "path";
-
-const backupDir = () =>
-  join(process.env.NAS_MOUNT_PATH ?? "/mnt/gameserver-data", "backups");
 
 const DATA_DIR = "/opt/7dtd/data";
 const SAVES = `${DATA_DIR}/Saves`;
@@ -36,12 +32,10 @@ async function restore(name: string) {
       return NextResponse.json({ error: "Backup nicht gefunden" }, { status: 404 });
     }
 
-    const status = await VmClient.inCluster().getStatus();
-    if (status.vmiPhase !== "Running" || !status.ipAddress) {
-      return NextResponse.json({ error: "VM läuft nicht" }, { status: 503 });
-    }
+    const ip = await runningVmIp();
+    if (!ip) return vmNotRunning();
 
-    const ssh = SshClient.fromEnv(status.ipAddress);
+    const ssh = SshClient.fromEnv(ip);
     const exec = (cmd: string) => ssh.exec(cmd, { timeoutMs: LONG_EXEC_TIMEOUT_MS });
     const leftover = await exec(`sudo sh -c 'if [ -e ${IN_PROGRESS} ]; then echo vorhanden; fi'`);
     if (leftover.trim()) {
