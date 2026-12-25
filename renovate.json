@@ -58,6 +58,11 @@
   ],
   "packageRules": [
     {
+      "description": "Major updates can migrate app data with no way back, so they are merged by hand. Minor and patch updates stay on automerge.",
+      "matchUpdateTypes": ["major"],
+      "automerge": false
+    },
+    {
       "description": "kubeseal-webgui v4.10+ has a broken kubernetes-client v36 in-cluster auth (api_key key mismatch). Disable auto-merge until upstream fixes it.",
       "matchManagers": ["helmv3"],
       "matchDatasources": ["docker"],

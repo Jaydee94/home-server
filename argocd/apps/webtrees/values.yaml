@@ -102,8 +102,8 @@ sealedSecret:
 
 mariadb:
   image:
-    # 11.8 is the current LTS line. MARIADB_AUTO_UPGRADE runs mariadb-upgrade
-    # when the data directory is from an older version.
+    # MARIADB_AUTO_UPGRADE runs mariadb-upgrade when the data directory is from
+    # an older version. There is no downgrade: going back needs the nightly dump.
     repository: docker.io/library/mariadb
     tag: "13.1.2"
     pullPolicy: IfNotPresent
