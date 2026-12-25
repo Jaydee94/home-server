@@ -77,14 +77,20 @@ export async function POST(req: Request) {
       // XP genau einmal geben. lp meldet das Level eines Remote-Spielers nicht zeitnah, eine
       // Schleife mit lp-Kontrolle legt deshalb immer weiter nach (Level 300 statt 79).
       const fromLevel = player.level;
+      const level = Math.max(fromLevel, record.level);
+      // Vor givexp merken: bricht die Verbindung danach ab, ist offen, ob die XP ankamen.
+      // Ein neuer Versuch darf sie dann nicht noch einmal geben.
+      markRestored(RESTORED_FILE, eosId, { at: new Date().toISOString(), level, buffs: buffs.length });
       // Bei einem Wiederholungslauf kein XP: das Level aus lp ist nicht verlässlich, XP käme doppelt.
       if (!alreadyRestored && fromLevel < record.level) {
-        const xp = givexpAmount(xpBetween(fromLevel, record.level), multiplier);
-        await telnetCommand(state.ssh, opts, `givexp ${player.id} ${xp}`);
+        const givexp = `givexp ${player.id} ${givexpAmount(xpBetween(fromLevel, record.level), multiplier)}`;
+        try {
+          await telnetCommand(state.ssh, opts, givexp);
+        } catch (err) {
+          throw new Error(`Level im Spiel prüfen. Fehlen die XP, in der Konsole eingeben: ${givexp} (${String(err)})`);
+        }
       }
 
-      const level = Math.max(fromLevel, record.level);
-      markRestored(RESTORED_FILE, eosId, { at: new Date().toISOString(), level, buffs: buffs.length });
       await telnetCommand(state.ssh, opts, `pm ${player.id} "Dein Fortschritt aus V2.6 ist übernommen: Level ${level}, Crafting-Stände gesetzt."`).catch(() => "");
       return NextResponse.json({ ok: true, fromLevel, targetLevel: record.level, buffs: buffs.length });
     } catch (err) {
