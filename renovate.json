@@ -54,6 +54,13 @@
       "matchStrings": [
         "# renovate: datasource=(?<datasource>\\S+) depName=(?<depName>\\S+?)(?: registryUrl=(?<registryUrl>\\S+?))?(?: versioning=(?<versioning>\\S+))?\\n\\w+: \"(?<currentValue>[^\"]+)\""
       ]
+    },
+    {
+      "description": "Pinned npm packages of the MCP servers ('name@version' in the npx args).",
+      "customType": "regex",
+      "managerFilePatterns": ["/^\\.mcp\\.json$/"],
+      "matchStrings": ["\"(?<depName>(?:@[\\w.-]+/)?[\\w.-]+)@(?<currentValue>\\d[\\w.-]*)\""],
+      "datasourceTemplate": "npm"
     }
   ],
   "packageRules": [

@@ -4,58 +4,21 @@
       "command": "npx",
       "args": [
         "-y",
-        "context-mode"
+        "context-mode@2.2.23"
       ]
     },
     "context7": {
       "command": "npx",
       "args": [
         "-y",
-        "@upstash/context7-mcp"
+        "@upstash/context7-mcp@4.9.15"
       ]
     },
     "fetch": {
       "command": "npx",
       "args": [
         "-y",
-        "mcp-fetch-server"
-      ]
-    },
-    "github": {
-      "command": "npx",
-      "args": [
-        "-y",
-        "@modelcontextprotocol/server-github"
-      ],
-      "env": {
-        "GITHUB_PERSONAL_ACCESS_TOKEN": "${GITHUB_PERSONAL_ACCESS_TOKEN}"
-      }
-    },
-    "memory": {
-      "command": "npx",
-      "args": [
-        "-y",
-        "@modelcontextprotocol/server-memory"
-      ],
-      "env": {
-        "MEMORY_FILE_PATH": ".claude/memory.json"
-      }
-    },
-    "memory-bank": {
-      "command": "npx",
-      "args": [
-        "-y",
-        "@allpepper/memory-bank-mcp"
-      ],
-      "env": {
-        "MEMORY_BANK_ROOT": "memory-bank"
-      }
-    },
-    "playwright": {
-      "command": "npx",
-      "args": [
-        "-y",
-        "@playwright/mcp"
+        "mcp-fetch-server@2.0.1"
       ]
     }
   }
