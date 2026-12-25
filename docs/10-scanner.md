@@ -20,6 +20,8 @@ scan_to_pdf.sh: scanimage (ADF Duplex, TIFF) ─> mogrify/convert ─> PDF
     └─ Gotify-Push (Erfolg/Fehler)
 ```
 
+Der Fujitsu-ADF liefert jede Seite kopfüber und die Rückseite zuerst. `scan_to_pdf.sh` dreht deshalb alle Seiten um 180° und tauscht die Seitenpaare. Ein anderer Scanner kann eine Anpassung im Skript brauchen.
+
 scanbd hält das USB-Interface exklusiv. Deshalb setzt `scan_button.sh` nur ein Flag, und der eigentliche Scan läuft außerhalb von scanbd in `scanner-trigger.service`.
 
 Die Rolle installiert SANE, scanbd und ImageMagick. Sie legt die Gruppe `scanner` an (mit `saned` als Mitglied) und vergibt das USB-Gerät per udev-Regel an diese Gruppe (`MODE=0660`). scanbd läuft als `saned:scanner` in einer gehärteten systemd-Unit (`ProtectSystem=strict`, `MemoryDenyWriteExecute=true` u. a.). Außerdem gibt die Rolle in `/etc/ImageMagick-7/policy.xml` das Schreiben von PDF und TIFF frei. Jeder Fehler im Skript löst einen Gotify-Push aus, auch ein Scan ohne Seiten. Schlägt nur der Upload fehl (NAS aus, Token ungültig), bleibt das fertige PDF auf dem Server in `/var/lib/scanner/failed`; der Gotify-Push nennt den Pfad. Diese Dateien von Hand in Paperless hochladen und danach löschen, das räumt niemand automatisch auf.
@@ -37,7 +39,6 @@ Werte aus `group_vars/all.yml`, sonst Default aus [`defaults/main.yml`](../ansib
 | `scanner_paperless_api_token` | Vault | API-Token aus dem Paperless-Benutzerprofil |
 | `scanner_gotify_enabled` / `scanner_gotify_url` / `scanner_gotify_token` | `true` / `http://gotify.homeserver` / Vault | Push-Benachrichtigungen, siehe [Gotify](11-gotify.md) |
 | `scanner_resolution_dpi` / `scanner_mode` / `scanner_paper_source` | `300` / `Color` / `ADF Duplex` | Scan-Parameter |
-| `scanner_duplex_rotate_back_pages` / `scanner_duplex_back_first` | `true` / `true` | Rückseiten um 180° drehen. Liefert der ADF die Rückseite zuerst, tauscht das Skript zusätzlich die Seitenpaare |
 | `scanner_healthcheck_oncalendar` | `hourly` | Intervall des Healthchecks |
 
 Secrets werden mit Vault verschlüsselt und in `group_vars/all.yml` eingefügt:
