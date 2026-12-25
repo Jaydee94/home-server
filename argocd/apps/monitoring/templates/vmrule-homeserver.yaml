@@ -128,9 +128,13 @@ spec:
         # KubePodCrashLooping and KubePodNotReady. The former custom
         # PodCrashLooping (increase[15m] > 3, for: 0m) flapped with every
         # back-off cycle and was the single noisiest alert.
+        # The last terminated reason stays set until the pod is replaced, so
+        # only a restart within the last hour counts.
         - alert: PodOOMKilled
           expr: >-
             kube_pod_container_status_last_terminated_reason{reason="OOMKilled"} == 1
+            and on (namespace, pod, container)
+            increase(kube_pod_container_status_restarts_total[1h]) > 0
           for: 0m
           labels:
             severity: warning
