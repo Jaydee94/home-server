@@ -120,6 +120,20 @@ describe("/api/backups/[name]/restore", () => {
     expect(rollback).toBeLessThan(start);
   });
 
+  it("stellt den vorherigen Stand wieder her, wenn das Archiv keine Welt enthält", async () => {
+    execMock.mockImplementation(async (cmd: string) => {
+      if (cmd.includes("test -d /opt/7dtd/data/Saves ")) throw new Error("Exit 1: Archiv enthält keinen Ordner Saves");
+      return "";
+    });
+    const res = await call("fremdes-archiv.tar.gz");
+    expect(res.status).toBe(502);
+    expect((await res.json()).error).toContain("keinen Ordner Saves");
+    const cmds = commands();
+    expect(cmds.some((c) => c.includes("mv /opt/7dtd/data/Saves.restore-laeuft /opt/7dtd/data/Saves;"))).toBe(true);
+    // Die ältere Sicherheitskopie bleibt liegen.
+    expect(cmds.some((c) => c.includes("rm -rf /opt/7dtd/data/Saves.pre-restore"))).toBe(false);
+  });
+
   it("rollt nichts zurück, wenn schon das Wegräumen scheitert (Saves liegt dann noch am Platz)", async () => {
     execMock.mockImplementation(async (cmd: string) => {
       if (cmd.includes("mv ")) throw new Error("Exit 1: mv: cannot move");
