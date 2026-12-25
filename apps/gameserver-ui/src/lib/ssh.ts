@@ -2,27 +2,6 @@ import { Client, type ClientChannel, type ConnectConfig } from "ssh2";
 import { readFileSync } from "fs";
 import type { Readable } from "stream";
 
-// Die Warnung "kein Fingerprint gesetzt" kommt einmal pro Prozess, nicht bei jeder
-// der vielen kurzlebigen SSH-Verbindungen (sonst flutet sie das Log).
-let warnedUnpinned = false;
-
-export function buildHostVerifier(): (keyHash: Buffer | string) => boolean {
-  const pinned = process.env.VM_SSH_HOST_FINGERPRINT;
-  return (keyHash: Buffer | string) => {
-    const hex = Buffer.isBuffer(keyHash) ? keyHash.toString("hex") : keyHash;
-    if (!pinned) {
-      if (!warnedUnpinned) {
-        warnedUnpinned = true;
-        console.warn("[ssh] VM_SSH_HOST_FINGERPRINT not set — host key not verified");
-      }
-      return true;
-    }
-    const match = hex === pinned;
-    if (!match) console.error(`[ssh] Host key mismatch: got ${hex}, expected ${pinned}`);
-    return match;
-  };
-}
-
 export interface SshOptions {
   host: string;
   user: string;
@@ -258,8 +237,8 @@ export class SshClient {
       // Trennt nach 3 unbeantworteten Paketen. Ohne das hängen Backup und Restore (kein
       // Kommando-Timeout) bei einer eingefrorenen VM ewig und halten die Server-Sperre.
       keepaliveInterval: this.opts.keepaliveIntervalMs ?? 15_000,
-      hostHash: "sha256",
-      hostVerifier: buildHostVerifier(),
+      // Der Host-Key der VM wird bewusst nicht geprüft: die Verbindung bleibt im Cluster,
+      // und jeder Neubau der VM ändert den Key.
     };
   }
 }

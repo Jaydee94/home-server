@@ -29,7 +29,6 @@ Dev-Fallback. In Production verweigert sie dann jede Session.
 | `ADMIN_PASSWORD` | | Admin-Login |
 | `GAMESERVER_NAMESPACE`, `VM_NAME` | | Namespace und Name der VirtualMachine |
 | `VM_SSH_USER`, `VM_SSH_KEY_PATH`, `VM_SSH_PORT` | Port 22 | SSH-Zugang zur VM |
-| `VM_SSH_HOST_FINGERPRINT` | leer (keine Prüfung) | SHA-256-Fingerprint des VM-Host-Keys, Hex |
 | `VM_TELNET_PORT`, `TELNET_PASSWORD` | `8081`, leer | Telnet über SSH-Tunnel |
 | `VICTORIA_URL` | | VictoriaMetrics für CPU und RAM |
 | `NAS_MOUNT_PATH` | `/mnt/gameserver-data` | NAS-Mount, Backups unter `backups/` |

@@ -60,7 +60,7 @@ auf `serverfiles/sdtdserver.xml` gemountet werden ([Gameserver: Fallstricke](19-
 | SealedSecret | Keys | Pflicht |
 |---|---|---|
 | `gameserver-ui-auth` | `sessionSecret` (mind. 32 Zeichen), `adminPassword` | ja, sonst `CreateContainerConfigError` |
-| `gameserver-ui-ssh` | `privateKey`, `publicKey`, optional `hostFingerprint` | ja; der Public Key gehört in die cloud-init-Userdata der VM |
+| `gameserver-ui-ssh` | `privateKey`, `publicKey` | ja; der Public Key gehört in die cloud-init-Userdata der VM |
 | `gameserver-ui-smbcreds` | `username`, `password` | für Backups; ohne beide Werte entfällt der NAS-Mount |
 | `gameserver-ui-telnet` | `password` | nein; nur nötig, wenn `TelnetPassword` in der Server-Config gesetzt ist |
 
@@ -78,9 +78,7 @@ echo -n "$SESSION_SECRET" | ssh -i ~/.ssh/id_ed25519 jaydee@192.168.178.127 \
 Die Ausgaben in [`values.yaml`](../argocd/apps/gameserver-ui/values.yaml) eintragen (`sealedSecret.encryptedSessionSecret`,
 `sealedSecret.encryptedAdminPassword`, `sshSecret.*`, `smb.*`, `telnet.encryptedPassword`).
 
-Ohne `hostFingerprint` prüft die App den Host-Key der VM nicht und warnt einmal pro Prozessstart. Der Wert ist der
-SHA-256-Fingerprint als Hex ohne Doppelpunkte. Nach einer Neuinstallation der VM ändert er sich, dann schlagen alle
-SSH-Verbindungen fehl, bis er aktualisiert ist.
+Den Host-Key der VM prüft die App bewusst nicht: Die Verbindung bleibt im Cluster, und jeder Neubau der VM ändert den Key.
 
 ## Image-Rollout
 

@@ -57,12 +57,6 @@ spec:
                   name: {{ .Values.telnet.secretName }}
                   key: password
                   optional: true
-            - name: VM_SSH_HOST_FINGERPRINT
-              valueFrom:
-                secretKeyRef:
-                  name: {{ .Values.sshSecret.secretName }}
-                  key: hostFingerprint
-                  optional: true
           resources:
             requests:
               cpu: 50m
