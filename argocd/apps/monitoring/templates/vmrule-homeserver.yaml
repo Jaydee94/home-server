@@ -282,7 +282,8 @@ spec:
               Check http://192.168.178.127:30080.
 
         - alert: ArgoCDAppSyncFailed
-          expr: argocd_app_info{operation_state="Failed"} == 1
+          expr: >-
+            sum by (name) (increase(argocd_app_sync_total{phase=~"Error|Failed"}[10m])) > 0
           for: 0m
           labels:
             severity: critical
@@ -292,9 +293,9 @@ spec:
               {{`{{ $labels.name }}`}}
               sync failed
             description: >-
-              The last sync of ArgoCD application
+              A sync of ArgoCD application
               {{`{{ $labels.name }}`}}
-              failed.
+              failed within the last 10 min.
 
     # ── NAS ─────────────────────────────────────────────────────────────────
     - name: homeserver.nas
