@@ -19,7 +19,6 @@ Die Rolle prüft zuerst die Secrets und ob `docker compose version` funktioniert
 | `db` | `paperless_db_image` (`postgres:16-alpine`) | `./db`, Besitzer `70:70` |
 | `broker` | `paperless_redis_image` (`redis:8-alpine`) | flüchtig |
 | `paperless` | `paperless_image` (`ghcr.io/paperless-ngx/paperless-ngx`) | `./data`, `./media`, `./export`, `./consume`; Port `paperless_http_port` auf 8000 |
-| `paperless-ai` | `paperless_ai_image`, nur mit `paperless_ai_enabled: true` | Volume `paperless-ai_data`, Port `paperless_ai_port` |
 
 Renovate pflegt die Image-Tags über die `# renovate:`-Kommentare in `defaults/main.yml`. Secrets stehen nur in `.env` (`0640`). Die Tasks für `.env` und Compose-Datei laufen mit `diff: false`, damit `make nas-check` sie nicht ausgibt.
 
@@ -31,7 +30,6 @@ Auf der NAS gesetzt (`vars.yml`):
 |---|---|---|
 | `paperless_base_dir` | `/opt/paperless` | Compose-Datei, `.env`, Daten und Datenbank |
 | `paperless_http_port` | `8000` | Host-Port der Web-UI und API |
-| `paperless_ai_enabled` | `false` | Paperless-AI läuft im Cluster, nicht als Sidecar |
 | `paperless_db_password`, `paperless_secret_key`, `paperless_admin_password` | Vault (`vault_paperless_*`) | Pflicht, der Pre-flight bricht sonst ab |
 | `paperless_admin_user` / `paperless_admin_email` | `admin` / `admin@example.com` | erster Superuser bei Neuinstallation |
 | `paperless_backup_dir` | `/volume1/paperless-backups` | Archive auf dem RAID statt auf der eMMC |
@@ -68,5 +66,4 @@ docker compose -f /opt/paperless/docker-compose.yml exec -T paperless document_i
 ## Fallstricke
 
 - Die Compose-Datei bindet relativ (`./data`, `./db` usw.) unter `paperless_base_dir`. `paperless_media_dir`, `paperless_data_dir` und `paperless_consume_dir` legen nur Verzeichnisse an und verschieben keine Mounts.
-- `paperless_install_docker` bleibt auf der NAS `false`. UGOS bringt Docker mit; die Option ist nur für ein nacktes Debian/Ubuntu gedacht.
 - Projektname `name: paperless`, Postgres-Major-Version und die eMMC-Systempartition: siehe [gotchas.md](../../../docs/gotchas.md#ugreen-nas--portainer--paperless).

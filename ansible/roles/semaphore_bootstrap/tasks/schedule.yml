@@ -52,8 +52,8 @@
     body: >-
       {{
         {
-          'semaphore_bootstrap_project_id': semaphore_bootstrap_project_id | int,
-          'semaphore_bootstrap_template_id': semaphore_bootstrap_project_template_map[schedule_spec.template] | int,
+          'project_id': semaphore_bootstrap_project_id | int,
+          'template_id': semaphore_bootstrap_project_template_map[schedule_spec.template] | int,
           'name': schedule_spec.name,
           'cron_format': schedule_spec.cron,
           'active': schedule_spec.active | default(true),
@@ -73,8 +73,8 @@
       {{
         {
           'id': semaphore_bootstrap_schedule_id | int,
-          'semaphore_bootstrap_project_id': semaphore_bootstrap_project_id | int,
-          'semaphore_bootstrap_template_id': semaphore_bootstrap_project_template_map[schedule_spec.template] | int,
+          'project_id': semaphore_bootstrap_project_id | int,
+          'template_id': semaphore_bootstrap_project_template_map[schedule_spec.template] | int,
           'name': schedule_spec.name,
           'cron_format': schedule_spec.cron,
           'active': schedule_spec.active | default(true),

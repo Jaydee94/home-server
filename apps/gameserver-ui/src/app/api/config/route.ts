@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { requireSession } from "@/lib/session";
-import { VmClient } from "@/lib/k8s";
+import { runningVmIp, vmNotRunning } from "@/lib/vm";
 import { SshClient } from "@/lib/ssh";
 import { telnetOptsFromEnv } from "@/lib/telnet";
 import { restartServer } from "@/lib/restart";
@@ -10,18 +10,16 @@ import { writeFileSync, mkdirSync } from "fs";
 import { join } from "path";
 
 const VM_CONFIG_PATH = "/opt/7dtd/config/serverconfig.xml";
-const VM_CONFIG_BACKUP_PATH = `${VM_CONFIG_PATH}.bak`;
 
 async function getSsh() {
-  const status = await VmClient.inCluster().getStatus();
-  if (status.vmiPhase !== "Running" || !status.ipAddress) return null;
-  return SshClient.fromEnv(status.ipAddress);
+  const ip = await runningVmIp();
+  return ip ? SshClient.fromEnv(ip) : null;
 }
 
 export async function GET() {
   try {
     const ssh = await getSsh();
-    if (!ssh) return NextResponse.json({ error: "VM läuft nicht" }, { status: 503 });
+    if (!ssh) return vmNotRunning();
     const xml = await ssh.exec(`cat ${VM_CONFIG_PATH}`);
     return NextResponse.json({ xml });
   } catch (err) {
@@ -49,10 +47,12 @@ export async function PUT(req: Request) {
 async function applyConfig(xml: string) {
   try {
     const ssh = await getSsh();
-    if (!ssh) return NextResponse.json({ error: "VM läuft nicht" }, { status: 503 });
+    if (!ssh) return vmNotRunning();
 
-    // Vorherigen Stand sichern; scheitert das, wird nichts überschrieben.
-    await ssh.exec(`sudo cp -p ${VM_CONFIG_PATH} ${VM_CONFIG_BACKUP_PATH}`);
+    // Vorherigen Stand sichern; scheitert das, wird nichts überschrieben. Mit Datum, damit
+    // zwei falsche Speichervorgänge die letzte gute Version nicht verdrängen.
+    const now = new Date().toISOString().replace(/:/g, "-").slice(0, 19);
+    await ssh.exec(`sudo cp -p ${VM_CONFIG_PATH} ${VM_CONFIG_PATH}.${now}.bak`);
 
     // Über SSH in die VM schreiben (base64 um Sonderzeichen zu vermeiden)
     const b64 = Buffer.from(xml).toString("base64");

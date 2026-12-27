@@ -9,7 +9,9 @@ vi.mock("@/lib/k8s", () => ({
   VmClient: { inCluster: () => ({ getStatus, setRunStrategy }) },
 }));
 
+import { NextResponse } from "next/server";
 import { GET, POST } from "@/app/api/vm/route";
+import { withServerLock } from "@/lib/oplock";
 
 beforeEach(() => vi.clearAllMocks());
 
@@ -43,6 +45,19 @@ describe("/api/vm", () => {
     );
     expect(res.status).toBe(200);
     expect(setRunStrategy).toHaveBeenCalledWith("Halted");
+  });
+
+  it("POST stop liefert 409, solange eine Server-Operation läuft (z. B. Restore)", async () => {
+    let finish!: () => void;
+    const running = withServerLock("Restore", () =>
+      new Promise((r) => { finish = () => r(NextResponse.json({ ok: true })); }));
+    const res = await POST(
+      new Request("http://x/api/vm", { method: "POST", body: JSON.stringify({ action: "stop" }) })
+    );
+    expect(res.status).toBe(409);
+    expect(setRunStrategy).not.toHaveBeenCalled();
+    finish();
+    await running;
   });
 
   it("POST mit unbekannter Action liefert 400", async () => {

@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { VmClient } from "@/lib/k8s";
+import { runningVmIp, vmNotRunning } from "@/lib/vm";
 import { SshClient } from "@/lib/ssh";
 import { parseWorlds } from "@/lib/configModel";
 
@@ -13,11 +13,9 @@ const LIST_CMD =
 
 export async function GET() {
   try {
-    const status = await VmClient.inCluster().getStatus();
-    if (status.vmiPhase !== "Running" || !status.ipAddress) {
-      return NextResponse.json({ error: "VM läuft nicht" }, { status: 503 });
-    }
-    const ssh = SshClient.fromEnv(status.ipAddress);
+    const ip = await runningVmIp();
+    if (!ip) return vmNotRunning();
+    const ssh = SshClient.fromEnv(ip);
     const out = await ssh.exec(LIST_CMD);
     return NextResponse.json({ worlds: parseWorlds(out) });
   } catch (err) {

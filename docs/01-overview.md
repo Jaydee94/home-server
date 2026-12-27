@@ -15,7 +15,7 @@ homeserver 192.168.178.127 (Ubuntu Server 26.04 LTS)
     ├── ArgoCD :30080 ── ApplicationSet ── argocd/apps/* ◄── git pull ── GitHub (main)
     └── CoreDNS, local-path-provisioner (NVMe), metrics-server
 
-UGREEN NAS 192.168.178.118 (SMB): Paperless-consume, Medien, Backup-Repo
+UGREEN NAS 192.168.178.118 (SMB): Medien, Backup-Repo
 ```
 
 ## Komponenten

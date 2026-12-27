@@ -1,19 +1,15 @@
 import { NextResponse } from "next/server";
 import { requireSession } from "@/lib/session";
-import { VmClient } from "@/lib/k8s";
+import { runningVmIp, vmNotRunning } from "@/lib/vm";
 import { SshClient } from "@/lib/ssh";
 import { telnetCommand, telnetOptsFromEnv } from "@/lib/telnet";
-import { listBackups, backupFilePath } from "@/lib/backups";
+import { backupDir, listBackups, backupFilePath } from "@/lib/backups";
 import { backupsToPrune } from "@/lib/retention";
 import { withServerLock } from "@/lib/oplock";
 import { mkdirSync, createWriteStream, existsSync, unlinkSync, renameSync } from "fs";
-import { join } from "path";
 import { Readable } from "stream";
 import { pipeline } from "stream/promises";
 import type { ReadableStream as NodeReadableStream } from "stream/web";
-
-const backupDir = () =>
-  join(process.env.NAS_MOUNT_PATH ?? "/mnt/gameserver-data", "backups");
 
 export async function GET() {
   return NextResponse.json({ backups: listBackups(backupDir()) });
@@ -28,12 +24,9 @@ export async function POST() {
 
 async function createBackup() {
   try {
-    const status = await VmClient.inCluster().getStatus();
-    if (status.vmiPhase !== "Running" || !status.ipAddress) {
-      return NextResponse.json({ error: "VM läuft nicht" }, { status: 503 });
-    }
+    const ip = await runningVmIp();
+    if (!ip) return vmNotRunning();
 
-    const ip = status.ipAddress;
     const ssh = SshClient.fromEnv(ip);
     const dir = backupDir();
     mkdirSync(dir, { recursive: true });

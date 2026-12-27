@@ -78,6 +78,18 @@ describe("POST /api/progress", () => {
     expect(m.markRestored).toHaveBeenCalledWith(expect.any(String), "EOS_aa", expect.objectContaining({ level: 61 }));
   });
 
+  it("merkt sich den Restore vor givexp, damit ein Abbruch kein doppeltes XP erlaubt", async () => {
+    m.telnetCommand.mockImplementation(async (_s: unknown, _o: unknown, cmd: string) => {
+      if (cmd.startsWith("givexp")) throw new Error("Telnet timeout");
+      return cmd === "lp" ? lpLine(1) : "GamePref.XPMultiplier = 300";
+    });
+    const res = await POST(req({ eosId: "EOS_aa" }));
+    expect(res.status).toBe(502);
+    expect(m.markRestored).toHaveBeenCalledTimes(1);
+    // Der Admin braucht den Befehl, falls die XP doch nicht angekommen sind.
+    expect((await res.json()).error).toContain(`givexp 171 ${Math.ceil(xpBetween(1, 61) / 3)}`);
+  });
+
   it("gibt beim erneuten Lauf (force) kein XP mehr, setzt aber die Crafting-Stände", async () => {
     m.loadRestored.mockReturnValue({ EOS_aa: { at: "x", level: 61, buffs: 4 } });
     m.telnetCommand.mockImplementation(async (_s: unknown, _o: unknown, cmd: string) =>

@@ -138,3 +138,6 @@ spec:
   endpoints:
     - port: metrics
       interval: 60s
+      # The exporter asks five apps in turn, up to 8 s each. With the default
+      # timeout two hanging apps would lose the metrics of all of them.
+      scrapeTimeout: 45s

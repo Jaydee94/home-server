@@ -3,22 +3,17 @@
 # scanner role defaults
 # ============================================================
 # Fujitsu USB-Scanner direkt am Home-Server; scanbd lauscht auf den
-# Hardware-Button und schreibt Scans als PDF auf einen SMB-Share der
-# UGREEN NAS, wo Paperless-NGX sie automatisch einliest.
+# Hardware-Button und lädt Scans als PDF per REST-API in Paperless-NGX auf
+# der UGREEN NAS hoch.
 # Vollständige Migrations-Checkliste: docs/10-scanner.md.
 # ============================================================
-
-# ---- SMB / Mount ------------------------------------------
-scanner_smb_share: "//jays-ugreen/personal_folder/paperless/consume"
-scanner_smb_username: "paperless"
-scanner_consume_mountpoint: "/mnt/paperless-consume"
-scanner_smb_credentials_path: "/etc/cifs-credentials/paperless"
-scanner_smb_mount_options: >-
-  rw,vers=3.0,uid=root,gid=scanner,file_mode=0664,dir_mode=0775,_netdev,nofail
 
 # ---- Lokale Pfade -----------------------------------------
 scanner_tmp_dir: "/var/tmp/scanner"
 scanner_log_dir: "/var/log/scanner"
+# PDFs, deren Auslieferung an Paperless fehlschlug. Nicht unter /var/tmp, dort
+# räumt systemd-tmpfiles nach 30 Tagen auf.
+scanner_failed_dir: "/var/lib/scanner/failed"
 scanner_scripts_dir: "/usr/local/lib/scanner"
 
 # ---- SANE / scanbd ----------------------------------------
@@ -26,14 +21,9 @@ scanner_backend: "fujitsu"               # oder "epjitsu" je nach Modell
 scanner_resolution_dpi: 300
 scanner_mode: "Color"                    # Color | Gray | Lineart
 scanner_paper_source: "ADF Duplex"
-scanner_duplex_rotate_back_pages: true   # Rückseiten automatisch 180° drehen
-# true  = ADF scannt Rückseite zuerst: [back, front, back, front, ...]  → Paare tauschen
-# false = ADF scannt Vorderseite zuerst: [front, back, front, back, ...] → nur rotieren
-scanner_duplex_back_first: true
 scanner_trigger_flag: "/var/tmp/scanner/scan-pending"
 scanner_systemd_user: "saned"
 scanner_systemd_group: "scanner"
-scanner_failed_marker_in_consume: true
 
 # ---- USB / udev -------------------------------------------
 # Ermittlung per `lsusb` am Host. Product-ID muss gesetzt sein,
@@ -59,12 +49,11 @@ scanner_gotify_priority_error: 8
 scanner_gotify_timeout_seconds: 5
 
 # ---- Paperless REST-API Upload ----------------------------
-# Opt-in — übergeht den CIFS-Mount vollständig wenn aktiviert.
+# URL und Token sind Pflicht, sonst bricht die Pre-flight ab.
 # Token in Paperless-UI anlegen: Einstellungen → API-Token → Neu
 # dann vault-encrypten:
 #   ansible-vault encrypt_string '<token>' --name 'scanner_paperless_api_token'
 # und in ansible/group_vars/all.yml eintragen.
-scanner_paperless_api_enabled: false
 scanner_paperless_api_url: ""            # z.B. "http://192.168.178.118:8000"
 scanner_paperless_api_token: ""          # vault-encrypted
 scanner_paperless_api_timeout_seconds: 30

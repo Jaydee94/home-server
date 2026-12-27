@@ -1,0 +1,67 @@
+{{- if .Values.backupSchedule.enabled }}
+---
+# Sichert die 7DTD-Spielstände täglich auf die NAS, über dieselbe API wie der Knopf
+# „Backup erstellen": So greifen saveworld, die Sperre gegen Restore/Neustart und die
+# Aufbewahrung (sieben neueste). Läuft die VM nicht, gibt es nichts zu sichern.
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: gameserver-ui-backup
+  namespace: {{ .Release.Namespace }}
+spec:
+  schedule: {{ .Values.backupSchedule.cron | quote }}
+  timeZone: {{ .Values.backupSchedule.timezone | quote }}
+  concurrencyPolicy: Forbid
+  # Verpasste Läufe nicht nachholen: Nach dem VM-Stopp ist es zu spät.
+  startingDeadlineSeconds: 300
+  successfulJobsHistoryLimit: 1
+  failedJobsHistoryLimit: 1
+  jobTemplate:
+    spec:
+      # Wiederholungen macht files/backup.js selbst.
+      backoffLimit: 0
+      activeDeadlineSeconds: 7200
+      template:
+        metadata:
+          labels: { app: gameserver-ui-backup }
+        spec:
+          restartPolicy: Never
+          automountServiceAccountToken: false
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 10001
+            runAsGroup: 10001
+            seccompProfile:
+              type: RuntimeDefault
+          containers:
+            - name: backup
+              # Dasselbe Image wie die UI: liegt schon auf dem Node und bringt Node.js mit.
+              image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
+              imagePullPolicy: {{ .Values.image.pullPolicy }}
+              command:
+                - node
+                - -e
+                - |
+{{ .Files.Get "files/ui.js" | indent 18 }}
+{{ .Files.Get "files/backup.js" | indent 18 }}
+              env:
+                - name: UI_URL
+                  value: "http://gameserver-ui.{{ .Release.Namespace }}.svc.cluster.local"
+                - name: ADMIN_PASSWORD
+                  valueFrom:
+                    secretKeyRef:
+                      name: {{ .Values.sealedSecret.secretName }}
+                      key: adminPassword
+              resources:
+                requests:
+                  cpu: 10m
+                  memory: 64Mi
+                limits:
+                  cpu: 200m
+                  memory: 128Mi
+              securityContext:
+                allowPrivilegeEscalation: false
+                readOnlyRootFilesystem: true
+                capabilities:
+                  drop: ["ALL"]
+{{- end }}

@@ -37,7 +37,7 @@
       {{
         {
           'name': project_spec.repository.name,
-          'semaphore_bootstrap_project_id': semaphore_bootstrap_project_id | int,
+          'project_id': semaphore_bootstrap_project_id | int,
           'git_url': project_spec.repository.url,
           'git_branch': project_spec.repository.branch | default('main'),
           'ssh_key_id': semaphore_bootstrap_project_key_map['git-none'] | int,

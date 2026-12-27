@@ -192,26 +192,13 @@ semaphore_bootstrap_projects:
 
 # ---- Scanner / Paperless Ingestion ------------------------
 # Fujitsu USB-Scanner direkt am Home-Server; scanbd hört auf den
-# Hardware-Button und schreibt Scans als PDF in den SMB-Share der
-# UGREEN NAS, von wo Paperless-NGX sie automatisch einliest.
+# Hardware-Button und lädt Scans als PDF per REST-API in Paperless-NGX
+# auf der UGREEN NAS hoch.
 # Vollständige Migrations-Checkliste: docs/10-scanner.md.
 #
 # USB-IDs auf dem Host ermitteln (`lsusb | grep -i fujitsu`):
 scanner_usb_vendor_id: "04c5"
 scanner_usb_product_id: "132b"
-#
-# Das SMB-Passwort MUSS vault-encrypted sein. Hinweis in docs/10-scanner.md.
-#   ansible-vault encrypt_string 'DEIN_SMB_PASSWORT' \
-#     --name 'scanner_smb_password'
-scanner_smb_share: "//192.168.178.118/personal_folder/paperless/consume"
-scanner_smb_username: "jaydee"
-scanner_smb_password: !vault |
-          $ANSIBLE_VAULT;1.1;AES256
-          38376337663562376365653235303832613263333763356130346266356331326132356536336134
-          3230613564363762396363613562353162313930613439660a383361653563353236633465383337
-          65666435303130383263333464636365393238346334373637646465313263326263613262333037
-          3832393035343733340a633837356264323030323132613962636366633839373262373839386238
-          3261
 
 # ---- Gotify push notifications ----------------------------
 # Cluster-App: argocd/apps/gotify (Helm-Chart). Workflow + kubeseal-Schritte
@@ -233,8 +220,7 @@ scanner_gotify_token: !vault |
           3237653831646364620a666135303263366465323436656139303161343732326261313030646564
           6437
 
-# ---- Paperless REST-API Upload (ersetzt CIFS-Drop) ---------
-scanner_paperless_api_enabled: true
+# ---- Paperless REST-API Upload ------------------------------
 scanner_paperless_api_url: "http://192.168.178.118:8000"
 scanner_paperless_api_token: !vault |
           $ANSIBLE_VAULT;1.1;AES256
@@ -250,12 +236,22 @@ scanner_paperless_api_token: !vault |
 # volumes (role: backup, docs/26-backup.md). The role is SKIPPED until the
 # repository password is set here. Generate a long random one, keep a copy
 # OUTSIDE this server (password manager) and vault-encrypt it:
-#   ansible-vault encrypt_string "$(openssl rand -base64 32)" \
-#     --name 'backup_restic_password'
+#   PW="$(openssl rand -base64 32)"; echo "$PW"
+#   ansible-vault encrypt_string "$PW" --name 'backup_restic_password'
 # backup_restic_password: !vault | ...
 #
 # Optional push on failure (full ntfy topic URL):
 # backup_ntfy_url: "http://ntfy.homeserver/<topic>"
+
+# SMB account for the NAS share (ansible-vault encrypt_string ... --name 'backup_smb_password').
+backup_smb_username: "jaydee"
+backup_smb_password: !vault |
+          $ANSIBLE_VAULT;1.1;AES256
+          38376337663562376365653235303832613263333763356130346266356331326132356536336134
+          3230613564363762396363613562353162313930613439660a383361653563353236633465383337
+          65666435303130383263333464636365393238346334373637646465313263326263613262333037
+          3832393035343733340a633837356264323030323132613962636366633839373262373839386238
+          3261
 
 # ---- UGREEN NAS --------------------------------------------
 vault_nas_become_password: !vault |

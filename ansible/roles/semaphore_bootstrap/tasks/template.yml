@@ -49,10 +49,10 @@
     body: >-
       {{
         {
-          'semaphore_bootstrap_project_id': semaphore_bootstrap_project_id | int,
-          'semaphore_bootstrap_inventory_id': semaphore_bootstrap_project_inventory_map[template_spec.inventory] | int,
-          'semaphore_bootstrap_repository_id': semaphore_bootstrap_repository_id | int,
-          'semaphore_bootstrap_environment_id':
+          'project_id': semaphore_bootstrap_project_id | int,
+          'inventory_id': semaphore_bootstrap_project_inventory_map[template_spec.inventory] | int,
+          'repository_id': semaphore_bootstrap_repository_id | int,
+          'environment_id':
             (semaphore_bootstrap_project_environment_map[template_spec.environment] | int)
             if (template_spec.environment is defined
                 and template_spec.environment in (semaphore_bootstrap_project_environment_map | default({})))
@@ -90,10 +90,10 @@
       {{
         {
           'id': semaphore_bootstrap_template_id | int,
-          'semaphore_bootstrap_project_id': semaphore_bootstrap_project_id | int,
-          'semaphore_bootstrap_inventory_id': semaphore_bootstrap_project_inventory_map[template_spec.inventory] | int,
-          'semaphore_bootstrap_repository_id': semaphore_bootstrap_repository_id | int,
-          'semaphore_bootstrap_environment_id':
+          'project_id': semaphore_bootstrap_project_id | int,
+          'inventory_id': semaphore_bootstrap_project_inventory_map[template_spec.inventory] | int,
+          'repository_id': semaphore_bootstrap_repository_id | int,
+          'environment_id':
             (semaphore_bootstrap_project_environment_map[template_spec.environment] | int)
             if (template_spec.environment is defined
                 and template_spec.environment in (semaphore_bootstrap_project_environment_map | default({})))

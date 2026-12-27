@@ -28,6 +28,16 @@ jobs:
       security-events: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      # Trivy skips a chart whose dependencies are missing in charts/, with just a
+      # warning. Build the ones that only need argocd/lib/common, so the scans
+      # below see our own workloads. Charts with upstream dependencies stay out.
+      - uses: azure/setup-helm@2f5e7bc67f1f9972ab16657bb795f36d8f04de0e # v5.1.0
+      - name: Build charts that use the local library chart
+        run: |
+          set -euo pipefail
+          grep -l 'file://../../lib/common' argocd/apps/*/Chart.yaml | while read -r chart; do
+            helm dependency build "$(dirname "${chart}")"
+          done
       # trivy-action and the trivy binary were both compromised via moved tags
       # in 2026 (March 2026 force-push; binary v0.69.4 was the malicious
       # release). Both stay pinned to immutable references — the action to a

@@ -91,6 +91,13 @@ describe("/api/metrics", () => {
     expect(body.cpuPercent).toBe(12.3);
   });
 
+  it("mittelt die CPU über alle vCPUs der VM", async () => {
+    fetchMock.mockResolvedValue(makeMetricResponse("1"));
+    await GET();
+    const q = new URL(fetchMock.mock.calls[0][0] as string).searchParams.get("query");
+    expect(q).toBe('avg(rate(kubevirt_vmi_vcpu_seconds_total{name="7dtd-server"}[5m]))*100');
+  });
+
   it("begrenzt jede VictoriaMetrics-Abfrage mit einem Timeout-Signal", async () => {
     fetchMock.mockResolvedValue(makeMetricResponse("1"));
     await GET();

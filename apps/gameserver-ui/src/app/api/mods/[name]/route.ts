@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { requireSession } from "@/lib/session";
-import { VmClient } from "@/lib/k8s";
+import { runningVmIp, vmNotRunning } from "@/lib/vm";
 import { SshClient } from "@/lib/ssh";
 import { sanitizeModName, isProtectedMod, escapeForShellSingleQuote } from "@/lib/mods";
 
@@ -24,11 +24,9 @@ export async function DELETE(
       );
     }
 
-    const status = await VmClient.inCluster().getStatus();
-    if (status.vmiPhase !== "Running" || !status.ipAddress) {
-      return NextResponse.json({ error: "VM läuft nicht" }, { status: 503 });
-    }
-    const ssh = SshClient.fromEnv(status.ipAddress);
+    const ip = await runningVmIp();
+    if (!ip) return vmNotRunning();
+    const ssh = SshClient.fromEnv(ip);
     await ssh.exec(`sudo rm -rf -- '${MODS_DIR}/${escapeForShellSingleQuote(name)}'`);
     return NextResponse.json({ ok: true });
   } catch (err) {

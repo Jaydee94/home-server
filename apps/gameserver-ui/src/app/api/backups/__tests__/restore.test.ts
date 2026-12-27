@@ -1,4 +1,8 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
+import { spawnSync } from "child_process";
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "fs";
+import { tmpdir } from "os";
+import { join } from "path";
 
 // Session-Prüfung ist hier nicht Thema (siehe auth.test.ts): angemeldet.
 vi.mock("@/lib/session", () => ({ requireSession: async () => null }));
@@ -82,18 +86,28 @@ describe("/api/backups/[name]/restore", () => {
     expect(commands().some((c) => c.includes("docker start"))).toBe(true);
   });
 
-  it("räumt den Bestand weg, statt darüber zu entpacken: altes .pre-restore löschen, Saves dorthin verschieben", async () => {
+  it("schiebt den Bestand beiseite und legt ihn erst nach Erfolg als .pre-restore ab", async () => {
     await call("backup-2026-01-01T00-00-00.tar.gz");
     const cmds = commands();
     const stop = cmds.findIndex((c) => c.includes("docker stop"));
-    const move = cmds.findIndex((c) => c.includes("mv /opt/7dtd/data/Saves /opt/7dtd/data/Saves.pre-restore"));
+    const move = cmds.findIndex((c) => c.includes("mv /opt/7dtd/data/Saves /opt/7dtd/data/Saves.restore-laeuft"));
     const tar = cmds.findIndex((c) => c.includes("tar xzf -"));
+    const done = cmds.findIndex((c) =>
+      c.includes("mv /opt/7dtd/data/Saves.restore-laeuft /opt/7dtd/data/Saves.pre-restore"),
+    );
     expect(move).toBeGreaterThan(stop);
     expect(move).toBeLessThan(tar);
-    // ein älteres .pre-restore wird vorher entfernt (sonst landete Saves DARIN)
-    const rm = cmds[move].indexOf("rm -rf /opt/7dtd/data/Saves.pre-restore");
-    expect(rm).toBeGreaterThanOrEqual(0);
-    expect(rm).toBeLessThan(cmds[move].indexOf("mv /opt/7dtd/data/Saves "));
+    expect(done).toBeGreaterThan(tar);
+    // Die alte Sicherheitskopie wird erst gelöscht, wenn der neue Stand komplett ist.
+    expect(cmds.findIndex((c) => c.includes("rm -rf /opt/7dtd/data/Saves.pre-restore"))).toBe(done);
+  });
+
+  it("rührt nach einem abgebrochenen Restore nichts an, weil dort die einzige heile Welt liegt", async () => {
+    execMock.mockImplementation(async (cmd: string) => (cmd.includes("echo vorhanden") ? "vorhanden\n" : ""));
+    const res = await call("backup-2026-01-01T00-00-00.tar.gz");
+    expect(res.status).toBe(409);
+    expect((await res.json()).error).toContain("/opt/7dtd/data/Saves.restore-laeuft");
+    expect(commands()).toHaveLength(1);
   });
 
   it("stellt den vorherigen Stand wieder her, wenn das Entpacken fehlschlägt", async () => {
@@ -104,22 +118,53 @@ describe("/api/backups/[name]/restore", () => {
     const res = await call("backup-2026-01-01T00-00-00.tar.gz");
     expect(res.status).toBe(502);
     const cmds = commands();
-    const rollback = cmds.findIndex((c) => c.includes("mv /opt/7dtd/data/Saves.pre-restore /opt/7dtd/data/Saves"));
+    const rollback = cmds.findIndex((c) => c.includes("mv /opt/7dtd/data/Saves.restore-laeuft /opt/7dtd/data/Saves"));
     const start = cmds.findIndex((c) => c.includes("docker start"));
     expect(rollback).toBeGreaterThan(cmds.findIndex((c) => c.includes("tar xzf -")));
     expect(rollback).toBeLessThan(start);
   });
 
+  it("stellt den vorherigen Stand wieder her, wenn das Archiv keine Welt enthält", async () => {
+    execMock.mockImplementation(async (cmd: string) => {
+      if (cmd.includes("find /opt/7dtd/data/Saves ")) throw new Error("Exit 1: Archiv enthält keine Welt");
+      return "";
+    });
+    const res = await call("fremdes-archiv.tar.gz");
+    expect(res.status).toBe(502);
+    expect((await res.json()).error).toContain("keine Welt");
+    const cmds = commands();
+    expect(cmds.some((c) => c.includes("mv /opt/7dtd/data/Saves.restore-laeuft /opt/7dtd/data/Saves;"))).toBe(true);
+    // Die ältere Sicherheitskopie bleibt liegen.
+    expect(cmds.some((c) => c.includes("rm -rf /opt/7dtd/data/Saves.pre-restore"))).toBe(false);
+  });
+
+  it("erkennt fehlende und leere Saves-Ordner (Kommando läuft in einer echten Shell)", async () => {
+    await call("backup-2026-01-01T00-00-00.tar.gz");
+    const check = commands().find((c) => c.includes("Archiv enthält"))!;
+    const dir = mkdtempSync(join(tmpdir(), "restore-check-"));
+    const run = () =>
+      spawnSync("sh", ["-c", check.replace(/^sudo /, "").replaceAll("/opt/7dtd/data", dir)]).status;
+    try {
+      expect(run()).toBe(1);
+      mkdirSync(join(dir, "Saves/Navezgane/Spiel"), { recursive: true });
+      expect(run()).toBe(1);
+      writeFileSync(join(dir, "Saves/Navezgane/Spiel/main.ttw"), "x");
+      expect(run()).toBe(0);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
   it("rollt nichts zurück, wenn schon das Wegräumen scheitert (Saves liegt dann noch am Platz)", async () => {
     execMock.mockImplementation(async (cmd: string) => {
-      if (cmd.includes("Saves.pre-restore")) throw new Error("Exit 1: mv: cannot move");
+      if (cmd.includes("mv ")) throw new Error("Exit 1: mv: cannot move");
       return "";
     });
     const res = await call("backup-2026-01-01T00-00-00.tar.gz");
     expect(res.status).toBe(502);
     const cmds = commands();
     expect(cmds.some((c) => c.includes("tar xzf -"))).toBe(false);
-    expect(cmds.filter((c) => c.includes("Saves.pre-restore"))).toHaveLength(1);
+    expect(cmds.filter((c) => c.includes("mv "))).toHaveLength(1);
     expect(cmds.some((c) => c.includes("docker start"))).toBe(true);
   });
 
@@ -132,7 +177,7 @@ describe("/api/backups/[name]/restore", () => {
     expect(res.status).toBe(502);
     const cmds = commands();
     expect(cmds.some((c) => c.includes("docker start"))).toBe(true);
-    expect(cmds.some((c) => c.includes("Saves.pre-restore"))).toBe(false);
+    expect(cmds.some((c) => c.includes("mv "))).toBe(false);
   });
 
   it("liefert 409, solange ein anderer Restore läuft", async () => {

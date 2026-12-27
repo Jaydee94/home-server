@@ -1,23 +1,21 @@
 import { NextResponse } from "next/server";
-import { VmClient } from "@/lib/k8s";
+import { runningVmIp, vmNotRunning } from "@/lib/vm";
 import { SshClient } from "@/lib/ssh";
 
 export const dynamic = "force-dynamic";
 
 export async function GET() {
-  let status;
+  let ip;
   try {
-    status = await VmClient.inCluster().getStatus();
+    ip = await runningVmIp();
   } catch (err) {
     return NextResponse.json({ error: String(err) }, { status: 503 });
   }
 
-  if (!status || status.vmiPhase !== "Running" || !status.ipAddress) {
-    return NextResponse.json({ error: "VM läuft nicht" }, { status: 503 });
-  }
+  if (!ip) return vmNotRunning();
 
   try {
-    const raw = await SshClient.fromEnv(status.ipAddress).exec("tailscale ip -4");
+    const raw = await SshClient.fromEnv(ip).exec("tailscale ip -4");
     return NextResponse.json({ tailscaleIp: raw.trim() });
   } catch (err) {
     return NextResponse.json({ error: String(err) }, { status: 502 });

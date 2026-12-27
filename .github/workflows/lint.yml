@@ -66,6 +66,14 @@ jobs:
       - name: Run ansible-lint
         run: ansible-lint ansible/
 
+  media-exporter:
+    name: media exporter test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Run unit test (standard library only)
+        run: python3 -m unittest discover -s argocd/apps/media/tests
+
   helm-lint:
     name: helm lint (all charts)
     runs-on: ubuntu-latest

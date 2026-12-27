@@ -19,7 +19,9 @@ export default function LogsPage() {
   useEffect(() => {
     const es = new EventSource("/api/logs");
     es.onmessage = (e) => { if (!pausedRef.current) setLines((prev) => appendLogLine(prev, { id: lineCounter++, text: e.data })); };
-    es.onerror = () => es.close();
+    // Nach einem Abbruch (z. B. Server-Neustart) verbindet der Browser selbst neu und bekommt
+    // das Log ab Serverstart noch einmal. Leeren verhindert doppelte Zeilen.
+    es.onopen = () => { if (!pausedRef.current) setLines([]); };
     return () => es.close();
   }, []);
 

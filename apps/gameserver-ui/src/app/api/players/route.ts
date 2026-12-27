@@ -1,25 +1,17 @@
 import { NextResponse } from "next/server";
 import { requireSession } from "@/lib/session";
-import { VmClient } from "@/lib/k8s";
+import { runningVmIp, vmNotRunning } from "@/lib/vm";
 import { SshClient } from "@/lib/ssh";
 import { telnetCommand, parseLp, telnetOptsFromEnv } from "@/lib/telnet";
 import { SessionTracker } from "@/lib/playersession";
 
 const tracker = new SessionTracker();
 
-async function requireRunningVm(): Promise<{ ip: string } | NextResponse> {
-  const status = await VmClient.inCluster().getStatus();
-  if (status.vmiPhase !== "Running" || !status.ipAddress) {
-    return NextResponse.json({ error: "VM läuft nicht" }, { status: 503 });
-  }
-  return { ip: status.ipAddress };
-}
-
 export async function GET() {
   try {
-    const result = await requireRunningVm();
-    if (result instanceof NextResponse) return result;
-    const ssh = SshClient.fromEnv(result.ip);
+    const ip = await runningVmIp();
+    if (!ip) return vmNotRunning();
+    const ssh = SshClient.fromEnv(ip);
     const output = await telnetCommand(ssh, telnetOptsFromEnv(), "lp");
     const players = parseLp(output);
     tracker.seen(players.map((p) => p.id));
@@ -36,9 +28,9 @@ export async function POST(req: Request) {
 
   try {
     const { action, message } = await req.json().catch(() => ({}));
-    const result = await requireRunningVm();
-    if (result instanceof NextResponse) return result;
-    const ssh = SshClient.fromEnv(result.ip);
+    const ip = await runningVmIp();
+    if (!ip) return vmNotRunning();
+    const ssh = SshClient.fromEnv(ip);
     const opts = telnetOptsFromEnv();
 
     if (action === "broadcast") {

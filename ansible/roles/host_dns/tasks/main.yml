@@ -1,45 +1,21 @@
 ---
 # ============================================================
-# host_dns role — host resolver after retiring dnsmasq
+# host_dns role — host resolver and DNS firewall rules
 # ============================================================
-# dnsmasq has been replaced by Pi-hole (argocd/apps/pihole), the single LAN
-# resolver. Pi-hole serves *.homeserver + ad-blocking on its dedicated MetalLB
-# IP {{ pihole_dns_ip }}:53. This role:
-#   1. decommissions the old host dnsmasq, and
-#   2. points the host's OWN resolver at Pi-hole (primary) with the Fritz!Box
-#      as a graceful fallback — so host-side tooling that uses *.homeserver
-#      (scanner → gotify.homeserver, semaphore-bootstrap-local →
-#      semaphore.homeserver) keeps resolving.
+# Pi-hole (argocd/apps/pihole) is the single LAN resolver. It serves
+# *.homeserver + ad-blocking on its dedicated MetalLB IP {{ pihole_dns_ip }}:53.
+# This role opens port 53 for LAN and Tailnet and points the host's OWN resolver
+# at Pi-hole (primary) with the Fritz!Box as a graceful fallback — so host-side
+# tooling that uses *.homeserver (scanner → gotify.homeserver,
+# semaphore-bootstrap-local → semaphore.homeserver) keeps resolving.
 # Pi-hole must NOT bind the node IP :53 (k3s' Klipper would seize 0.0.0.0:53 and
 # clobber systemd-resolved) — that is exactly why the dedicated MetalLB IP
 # exists. See docs/15-pihole.md.
 # ============================================================
 
-# ---- Decommission the old host dnsmasq ---------------------
-- name: Stop and disable dnsmasq
-  ansible.builtin.systemd:
-    name: dnsmasq
-    enabled: false
-    state: stopped
-  failed_when: false
-
-- name: Remove dnsmasq package
-  ansible.builtin.apt:
-    name: dnsmasq
-    state: absent
-    purge: true
-
-- name: Remove leftover dnsmasq config files
-  ansible.builtin.file:
-    path: "{{ item }}"
-    state: absent
-  loop:
-    - /etc/dnsmasq.conf
-    - /etc/systemd/resolved.conf.d/dnsmasq.conf
-
 # ---- Firewall: allow DNS to Pi-hole ------------------------
-# Pi-hole answers on the MetalLB IP {{ pihole_dns_ip }}:53; keep the LAN +
-# Tailnet allowances that previously fronted the host dnsmasq.
+# Pi-hole answers on the MetalLB IP {{ pihole_dns_ip }}:53; allow LAN +
+# Tailnet.
 - name: Allow DNS from local subnet (UFW)
   community.general.ufw:
     rule: allow

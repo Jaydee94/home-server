@@ -2,33 +2,14 @@ import { Client, type ClientChannel, type ConnectConfig } from "ssh2";
 import { readFileSync } from "fs";
 import type { Readable } from "stream";
 
-// Die Warnung "kein Fingerprint gesetzt" kommt einmal pro Prozess, nicht bei jeder
-// der vielen kurzlebigen SSH-Verbindungen (sonst flutet sie das Log).
-let warnedUnpinned = false;
-
-export function buildHostVerifier(): (keyHash: Buffer | string) => boolean {
-  const pinned = process.env.VM_SSH_HOST_FINGERPRINT;
-  return (keyHash: Buffer | string) => {
-    const hex = Buffer.isBuffer(keyHash) ? keyHash.toString("hex") : keyHash;
-    if (!pinned) {
-      if (!warnedUnpinned) {
-        warnedUnpinned = true;
-        console.warn("[ssh] VM_SSH_HOST_FINGERPRINT not set — host key not verified");
-      }
-      return true;
-    }
-    const match = hex === pinned;
-    if (!match) console.error(`[ssh] Host key mismatch: got ${hex}, expected ${pinned}`);
-    return match;
-  };
-}
-
 export interface SshOptions {
   host: string;
   user: string;
   privateKey: string;
   /** Standard: 22. Über VM_SSH_PORT überschreibbar (lokale Tests gegen einen Fake-Server). */
   port?: number;
+  /** Standard: 15 s. Nur für Tests kürzer. */
+  keepaliveIntervalMs?: number;
 }
 
 // Obergrenze für ein einzelnes Kommando (Verbindungsaufbau + Ausführung). Ohne sie
@@ -109,8 +90,9 @@ export class SshClient {
         if (settled) return;
         conn.exec(command, (err, stream) => {
           if (err) return settle(err);
-          stream.on("data", (d: Buffer) => { stdout += d.toString(); });
-          stream.stderr.on("data", (d: Buffer) => { stderr += d.toString(); });
+          // setEncoding statt toString() je Chunk: ein Umlaut kann auf zwei Chunks verteilt sein.
+          stream.setEncoding("utf8").on("data", (d: string) => { stdout += d; });
+          stream.stderr.setEncoding("utf8").on("data", (d: string) => { stderr += d; });
           stream.on("close", (code: number) => {
             if (code !== 0) settle(new Error(`Exit ${code}: ${stderr.trim()}`));
             else settle(null, stdout);
@@ -252,8 +234,11 @@ export class SshClient {
       username: this.opts.user,
       privateKey: this.opts.privateKey,
       readyTimeout: 10000,
-      hostHash: "sha256",
-      hostVerifier: buildHostVerifier(),
+      // Trennt nach 3 unbeantworteten Paketen. Ohne das hängen Backup und Restore (kein
+      // Kommando-Timeout) bei einer eingefrorenen VM ewig und halten die Server-Sperre.
+      keepaliveInterval: this.opts.keepaliveIntervalMs ?? 15_000,
+      // Der Host-Key der VM wird bewusst nicht geprüft: die Verbindung bleibt im Cluster,
+      // und jeder Neubau der VM ändert den Key.
     };
   }
 }

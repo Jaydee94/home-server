@@ -63,14 +63,15 @@ dataVolume:
 #
 # Paste the output (long AgB... string) as the encryptedUserdata value below.
 # ---- Schedule ----
-# CronJobs start the VM on Wednesday at 20:00 and stop it Thursday at 00:00.
+# A CronJob starts the VM on Wednesday at 20:00. The stop on Thursday at 00:00 is
+# gameserver-ui-stop in argocd/apps/gameserver-ui (stopSchedule): it has to wait
+# for a backup or restore running in the UI.
 # ArgoCD ignores runStrategy drift (see ignoreDifferences in root-applicationset.yaml),
 # so the CronJobs are the sole authority over when the VM runs.
 schedule:
   enabled: true
   timezone: Europe/Berlin
   start: "0 20 * * 3"   # Wednesday 20:00
-  stop: "0 0 * * 4"     # Thursday 00:00 (= Wednesday midnight)
   # rancher/kubectl statt bitnami/kubectl: Bitnami hat die freien Docker-Hub-
   # Images 2025 eingestellt (Umzug nach bitnamilegacy, keine Updates mehr).
   # renovate: datasource=docker depName=rancher/kubectl

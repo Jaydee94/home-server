@@ -1,12 +1,8 @@
 import { NextResponse } from "next/server";
 import { requireSession } from "@/lib/session";
-import { backupFilePath } from "@/lib/backups";
+import { backupDir, backupFilePath } from "@/lib/backups";
 import { createReadStream, existsSync, unlinkSync, statSync } from "fs";
-import { join } from "path";
 import { Readable } from "stream";
-
-const backupDir = () =>
-  join(process.env.NAS_MOUNT_PATH ?? "/mnt/gameserver-data", "backups");
 
 export async function DELETE(
   _req: Request,
