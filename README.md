@@ -44,7 +44,7 @@ Am Ende gibt das Playbook die ArgoCD-URL und den Befehl zum Auslesen des Admin-P
 | Monitoring | VictoriaMetrics, VictoriaLogs, Grafana, Alertmanager mit Push über ntfy |
 | Automatisierung | Semaphore UI für Playbook-Läufe, Renovate für Versions-Updates |
 | Backup | restic, nächtlich auf die UGREEN NAS |
-| Anwendungen | Home Assistant (mit Eufy-Kamera), Mosquitto, Jellyfin, Media-Stack, Paperless-AI, Homepage, Gotify, Headlamp, Remedy, webtrees, TubeHaus, 7 Days to Die (KubeVirt), RPS-Arena |
+| Anwendungen | Home Assistant (mit Eufy-Kamera), Mosquitto, Jellyfin, Media-Stack, Paperless-AI, Homepage, Gotify, Headlamp, Remedy, webtrees, TubeHaus, 7 Days to Die (KubeVirt), RPS-Arena, Tapsi |
 
 Referenz-Hardware: Intel i5, 32 GB RAM, 512 GB NVMe. Paperless-NGX, Portainer und die Mediendaten liegen auf einer UGREEN NAS, die das Playbook `ansible/ugreen-nas.yml` verwaltet.
 
@@ -66,6 +66,7 @@ Alle Hostnamen löst Pi-hole im LAN und im Tailnet auf. HTTPS funktioniert, soba
 | Gameserver-UI | http://gameserver.homeserver |
 | RPS-Arena | http://rps-arena.homeserver, http://192.168.178.127:30808 |
 | webtrees | http://webtrees.homeserver |
+| Tapsi | http://tapsi.homeserver |
 | TubeHaus | http://tubehaus.homeserver |
 | Mosquitto | mqtt://192.168.178.4:1883 |
 | Portainer, Paperless-NGX (NAS) | http://jays-ugreen:9000, http://jays-ugreen:8000 |
@@ -128,6 +129,7 @@ Anwendungen
 - [Remedy](docs/24-remedy.md)
 - [webtrees](docs/27-webtrees.md)
 - [TubeHaus](docs/28-tubehaus.md)
+- [Tapsi](docs/31-tapsi.md)
 
 Betrieb
 

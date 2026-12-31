@@ -1,0 +1,23 @@
+---
+apiVersion: v2
+name: tapsi
+description: Tapsi, mini games for children from age 3 in the browser (Node server plus bundled Postgres).
+type: application
+version: 0.1.0
+appVersion: "1.0.0"
+keywords:
+  - tapsi
+  - game
+home: https://github.com/Jaydee94/tapsi
+sources:
+  - https://github.com/Jaydee94/tapsi
+maintainers:
+  - name: home-server-admin
+dependencies:
+  - name: tapsi
+    repository: oci://ghcr.io/jaydee94/charts
+    version: "1.0.0"
+  # Shared NetworkPolicy template. See argocd/lib/common/README.md.
+  - name: common
+    version: 0.1.0
+    repository: file://../../lib/common

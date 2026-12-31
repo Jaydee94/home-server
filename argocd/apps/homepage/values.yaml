@@ -223,6 +223,10 @@ homepage:
               href: http://rps-arena.homeserver
               description: Rock-Paper-Scissors Browser-Game
               icon: mdi-hand-wave
+          - Tapsi:
+              href: http://tapsi.homeserver
+              description: Mini-Spiele für Kinder
+              icon: mdi-paw
           - webtrees:
               href: http://webtrees.homeserver
               description: Stammbaum und Ahnenforschung

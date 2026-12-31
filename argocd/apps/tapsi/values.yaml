@@ -1,0 +1,35 @@
+---
+# Password of the bundled Postgres, sealed for namespace "tapsi" and secret "tapsi-postgres"
+# (command in docs/31-tapsi.md). Rendering fails while this is empty, on purpose.
+sealedSecret:
+  encryptedPassword: ""
+
+# Values passed through to the tapsi sub-chart.
+# All keys live under `tapsi:` because that is the dependency name.
+tapsi:
+  resources:
+    requests:
+      cpu: 20m
+      memory: 64Mi
+    limits:
+      cpu: 500m
+      memory: 192Mi
+
+  ingress:
+    enabled: true
+    className: traefik
+    host: tapsi.homeserver
+
+  # Stores the stars. The games keep working without it.
+  postgres:
+    existingSecret: tapsi-postgres
+    persistence:
+      size: 1Gi
+      storageClass: local-path
+    resources:
+      requests:
+        cpu: 20m
+        memory: 64Mi
+      limits:
+        cpu: 500m
+        memory: 256Mi

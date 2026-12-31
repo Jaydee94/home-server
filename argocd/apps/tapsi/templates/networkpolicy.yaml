@@ -1,0 +1,4 @@
+---
+# Namespace isolation: ingress only from pods in this namespace (app to Postgres)
+# and from Traefik (kube-system). See docs/23-network-policies.md.
+{{ include "common.networkpolicy.isolation" (dict "root" $ "name" "tapsi") }}
