@@ -36,6 +36,7 @@ ingressTls:
     - remedy.homeserver
     - rps-arena.homeserver
     - sabnzbd.homeserver
+    - tapsi.homeserver
     - seerr.homeserver
     - semaphore.homeserver
     - sonarr.homeserver
