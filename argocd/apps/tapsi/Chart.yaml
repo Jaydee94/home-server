@@ -18,4 +18,4 @@ maintainers:
 dependencies:
   - name: tapsi
     repository: oci://ghcr.io/jaydee94/charts
-    version: "1.15.0"
+    version: "1.18.0"
